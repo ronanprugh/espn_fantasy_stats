@@ -4,9 +4,10 @@ games.
 """
 
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 
 from .. import cache, loaders
+from ..best_games import DEFAULT_LIMIT, best_games
 from ..deps import LeagueContext, get_user_league
 from ..errors import espn_failure
 from ..espn_client import (
@@ -20,6 +21,7 @@ from ..espn_client import (
 )
 from ..schemas import (
     AllSeasons,
+    BestGames,
     CloseGames,
     LeagueAggregate,
     LeagueInfo,
@@ -295,6 +297,38 @@ def close_games(refresh: bool = False, ctx: LeagueContext = Depends(get_user_lea
             "records": [{"team_id": tid, **rec} for tid, rec in records.items()],
         })
     return {"league_id": ctx.espn_league_id, "margin": CLOSE_GAME_MARGIN, "seasons": seasons}
+
+
+@router.get("/api/leagues/{league_id}/best_games", response_model=BestGames)
+def best_games_route(
+    year: int | None = None,
+    limit: int = Query(DEFAULT_LIMIT, ge=1, le=50),
+    refresh: bool = False,
+    ctx: LeagueContext = Depends(get_user_league),
+):
+    """The most exciting games, high-scoring and close, of each season and of
+    all time (see app.best_games). With `year`, only that season's, and no
+    all-time list."""
+    try:
+        available = loaders.discover_years(ctx.espn_league_id, espn_s2=ctx.espn_s2, swid=ctx.swid)
+    except Exception as e:
+        raise espn_failure(e, "discovering seasons") from e
+    if year is not None and year not in available:
+        raise HTTPException(status_code=404, detail=f"The league has no {year} season.")
+    years = [year] if year is not None else available
+    seasons = []
+    for y, teams_payload in zip(years, loaders._load_season_teams(ctx, years, refresh)):
+        try:
+            matchups = loaders._get_season_matchups(
+                ctx.espn_league_id, y, ctx.espn_s2, ctx.swid, refresh
+            )
+        except Exception as e:
+            raise espn_failure(e, f"season {y}") from e
+        seasons.append((y, teams_payload, matchups))
+    return {
+        "league_id": ctx.espn_league_id,
+        **best_games(seasons, limit=limit, all_time=year is None),
+    }
 
 
 @router.get("/api/leagues/{league_id}/aggregate", response_model=LeagueAggregate)

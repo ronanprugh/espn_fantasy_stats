@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
-import { fetchTeams, type SeasonTeams } from '../api'
+import { fetchBestGames, fetchTeams, type BestGames, type SeasonTeams } from '../api'
+import { BEST_GAMES_EXPLAINER, BestGamesList } from '../components/BestGames'
 import { ErrorMessage } from '../components/ErrorMessage'
 import { TableSkeleton } from '../components/Loading'
 import { NoLeagueSelected } from '../components/NoLeagueSelected'
@@ -30,6 +31,8 @@ export function StandingsPage() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const closeGames = useCloseGames(leagueId)
+  // The season's best games, below the table. Never waited on.
+  const [bestGames, setBestGames] = useState<BestGames | null>(null)
   // Power rank columns, when the league has rankings. Never waited on: the
   // columns appear once it lands.
   const pr = usePowerRankings(leagueId)
@@ -51,6 +54,20 @@ export function StandingsPage() {
       cancelled = true
     }
   }, [leagueId, year])
+
+  useEffect(() => {
+    if (!leagueId || year === null) return
+    let cancelled = false
+    setBestGames(null)
+    fetchBestGames(leagueId, year)
+      .then((d) => !cancelled && setBestGames(d))
+      // A section the page can do without: it just doesn't show.
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
+  }, [leagueId, year])
+  const seasonBest = bestGames?.seasons.find((s) => s.year === year)
 
   if (!leagueId) return <NoLeagueSelected />
 
@@ -90,6 +107,15 @@ export function StandingsPage() {
                 : undefined
             }
           />
+          {seasonBest && seasonBest.games.length > 0 && (
+            <section className="best-games">
+              <h3>Best Games of {year}</h3>
+              <p className="subtitle">
+                High-scoring and close. {BEST_GAMES_EXPLAINER}
+              </p>
+              <BestGamesList games={seasonBest.games} fromLabel={`${year} Standings`} />
+            </section>
+          )}
         </>
       )}
     </div>

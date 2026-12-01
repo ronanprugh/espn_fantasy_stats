@@ -20,6 +20,9 @@ What's in it:
   the standings in brief and the latest power rankings (last season's champion in the offseason).
 - **Standings / All-Time**: a season's standings, or every owner's career totals and every team-season
   ranked, with sortable columns, close-game records and an advanced-stats toggle.
+- **Best Games**: the season's most exciting games below its standings, and the league's greatest games
+  on All-Time. Each game's excitement ranks it within its season by total points and by closeness, and
+  takes the geometric mean, so only a game that was both high-scoring and close rates near 100.
 - **Scoreboard**: a week's matchups as score cards with Top and Low score badges. Step or swipe through
   weeks, and open the box score of any 2019+ game.
 - **Box Score**: both lineups slot by slot, mirrored about the slot on a phone.

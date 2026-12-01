@@ -119,6 +119,163 @@
         "title": "ApiTokenInfo",
         "type": "object"
       },
+      "BestGame": {
+        "properties": {
+          "close_pct": {
+            "title": "Close Pct",
+            "type": "number"
+          },
+          "excitement": {
+            "title": "Excitement",
+            "type": "number"
+          },
+          "is_playoff": {
+            "title": "Is Playoff",
+            "type": "boolean"
+          },
+          "is_tie": {
+            "title": "Is Tie",
+            "type": "boolean"
+          },
+          "loser": {
+            "$ref": "#/components/schemas/BestGameSide"
+          },
+          "losers_score": {
+            "title": "Losers Score",
+            "type": "number"
+          },
+          "margin": {
+            "title": "Margin",
+            "type": "number"
+          },
+          "round_label": {
+            "title": "Round Label",
+            "type": "string"
+          },
+          "total": {
+            "title": "Total",
+            "type": "number"
+          },
+          "total_pct": {
+            "title": "Total Pct",
+            "type": "number"
+          },
+          "week": {
+            "title": "Week",
+            "type": "integer"
+          },
+          "winner": {
+            "$ref": "#/components/schemas/BestGameSide"
+          },
+          "year": {
+            "title": "Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "year",
+          "week",
+          "is_playoff",
+          "round_label",
+          "is_tie",
+          "winner",
+          "loser",
+          "total",
+          "margin",
+          "losers_score",
+          "total_pct",
+          "close_pct",
+          "excitement"
+        ],
+        "title": "BestGame",
+        "type": "object"
+      },
+      "BestGameSide": {
+        "properties": {
+          "logo_url": {
+            "default": "",
+            "title": "Logo Url",
+            "type": "string"
+          },
+          "owner_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner Id"
+          },
+          "owner_name": {
+            "title": "Owner Name",
+            "type": "string"
+          },
+          "score": {
+            "title": "Score",
+            "type": "number"
+          },
+          "team_id": {
+            "title": "Team Id",
+            "type": "integer"
+          },
+          "team_name": {
+            "title": "Team Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "team_id",
+          "team_name",
+          "owner_id",
+          "owner_name",
+          "score"
+        ],
+        "title": "BestGameSide",
+        "type": "object"
+      },
+      "BestGames": {
+        "properties": {
+          "all_time": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/BestGame"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "All Time"
+          },
+          "league_id": {
+            "title": "League Id",
+            "type": "integer"
+          },
+          "limit": {
+            "title": "Limit",
+            "type": "integer"
+          },
+          "seasons": {
+            "items": {
+              "$ref": "#/components/schemas/SeasonBestGames"
+            },
+            "title": "Seasons",
+            "type": "array"
+          }
+        },
+        "required": [
+          "league_id",
+          "limit",
+          "seasons",
+          "all_time"
+        ],
+        "title": "BestGames",
+        "type": "object"
+      },
       "BoxPlayer": {
         "properties": {
           "name": {
@@ -2412,6 +2569,32 @@
         "title": "ScoreboardMatchup",
         "type": "object"
       },
+      "SeasonBestGames": {
+        "properties": {
+          "games": {
+            "items": {
+              "$ref": "#/components/schemas/BestGame"
+            },
+            "title": "Games",
+            "type": "array"
+          },
+          "games_played": {
+            "title": "Games Played",
+            "type": "integer"
+          },
+          "year": {
+            "title": "Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "year",
+          "games_played",
+          "games"
+        ],
+        "title": "SeasonBestGames",
+        "type": "object"
+      },
       "SeasonCloseGames": {
         "properties": {
           "records": {
@@ -3976,6 +4159,84 @@
           }
         },
         "summary": "Aggregate"
+      }
+    },
+    "/api/leagues/{league_id}/best_games": {
+      "get": {
+        "description": "The most exciting games, high-scoring and close, of each season and of\nall time (see app.best_games). With `year`, only that season's, and no\nall-time list.",
+        "operationId": "best_games_route_api_leagues__league_id__best_games_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "league_id",
+            "required": true,
+            "schema": {
+              "title": "League Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "year",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Year"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 10,
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "refresh",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Refresh",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BestGames"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Best Games Route"
       }
     },
     "/api/leagues/{league_id}/close_games": {

@@ -414,6 +414,49 @@ class CloseGames(BaseModel):
     seasons: List[SeasonCloseGames]
 
 
+class BestGameSide(BaseModel):
+    team_id: int
+    team_name: str
+    logo_url: str = ""
+    owner_id: str | None
+    owner_name: str
+    score: float
+
+
+class BestGame(BaseModel):
+    year: int
+    week: int
+    is_playoff: bool
+    round_label: str
+    # A tie has no winner; `winner` is then just the first team.
+    is_tie: bool
+    winner: BestGameSide
+    loser: BestGameSide
+    total: float
+    margin: float
+    losers_score: float
+    # Percentile ranks (0–100) within the game's season.
+    total_pct: float
+    close_pct: float
+    # The geometric mean of total_pct and close_pct.
+    excitement: float
+
+
+class SeasonBestGames(BaseModel):
+    year: int
+    # Played games in the season, all of them ranked.
+    games_played: int
+    games: List[BestGame]
+
+
+class BestGames(BaseModel):
+    league_id: int
+    limit: int
+    seasons: List[SeasonBestGames]
+    # Every season's games together; null when one season was asked for.
+    all_time: List[BestGame] | None
+
+
 class OwnerAggregate(BaseModel):
     owner_id: str
     owner_name: str

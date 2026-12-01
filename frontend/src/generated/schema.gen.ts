@@ -174,6 +174,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/leagues/{league_id}/best_games": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Best Games Route
+         * @description The most exciting games, high-scoring and close, of each season and of
+         *     all time (see app.best_games). With `year`, only that season's, and no
+         *     all-time list.
+         */
+        get: operations["best_games_route_api_leagues__league_id__best_games_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/leagues/{league_id}/close_games": {
         parameters: {
             query?: never;
@@ -816,6 +838,62 @@ export interface components {
             name: string;
             /** Prefix */
             prefix: string;
+        };
+        /** BestGame */
+        BestGame: {
+            /** Close Pct */
+            close_pct: number;
+            /** Excitement */
+            excitement: number;
+            /** Is Playoff */
+            is_playoff: boolean;
+            /** Is Tie */
+            is_tie: boolean;
+            loser: components["schemas"]["BestGameSide"];
+            /** Losers Score */
+            losers_score: number;
+            /** Margin */
+            margin: number;
+            /** Round Label */
+            round_label: string;
+            /** Total */
+            total: number;
+            /** Total Pct */
+            total_pct: number;
+            /** Week */
+            week: number;
+            winner: components["schemas"]["BestGameSide"];
+            /** Year */
+            year: number;
+        };
+        /** BestGameSide */
+        BestGameSide: {
+            /**
+             * Logo Url
+             * @default
+             */
+            logo_url: string;
+            /** Owner Id */
+            owner_id: string | null;
+            /** Owner Name */
+            owner_name: string;
+            /** Score */
+            score: number;
+            /** Team Id */
+            team_id: number;
+            /** Team Name */
+            team_name: string;
+        };
+        /** BestGames */
+        BestGames: {
+            /** All Time */
+            all_time: components["schemas"]["BestGame"][] | null;
+            /** League Id */
+            league_id: number;
+            /** Limit */
+            limit: number;
+            /** Seasons */
+            seasons: components["schemas"]["SeasonBestGames"][];
         };
         /** BoxPlayer */
         BoxPlayer: {
@@ -1631,6 +1709,15 @@ export interface components {
             /** Winner Id */
             winner_id: number | null;
         };
+        /** SeasonBestGames */
+        SeasonBestGames: {
+            /** Games */
+            games: components["schemas"]["BestGame"][];
+            /** Games Played */
+            games_played: number;
+            /** Year */
+            year: number;
+        };
         /** SeasonCloseGames */
         SeasonCloseGames: {
             /** Records */
@@ -2299,6 +2386,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LeagueAggregate"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    best_games_route_api_leagues__league_id__best_games_get: {
+        parameters: {
+            query?: {
+                year?: number | null;
+                limit?: number;
+                refresh?: boolean;
+            };
+            header?: never;
+            path: {
+                league_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BestGames"];
                 };
             };
             /** @description Validation Error */

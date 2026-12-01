@@ -1,6 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
-import { fetchAggregate, fetchAllSeasons, type AllSeasons, type LeagueAggregate } from '../api'
+import {
+  fetchAggregate,
+  fetchAllSeasons,
+  fetchBestGames,
+  type AllSeasons,
+  type BestGames,
+  type LeagueAggregate,
+} from '../api'
 import { AggregateTable } from '../components/AggregateTable'
+import { BEST_GAMES_EXPLAINER, BestGamesList } from '../components/BestGames'
 import { ErrorMessage } from '../components/ErrorMessage'
 import { TableSkeleton } from '../components/Loading'
 import { NoLeagueSelected } from '../components/NoLeagueSelected'
@@ -12,20 +20,22 @@ import { useUrlState } from '../hooks/useUrlState'
 import { ownerSeasonStats, ownerStats } from '../lib/powerRankings'
 import { isInProgress } from '../lib/seasonStats'
 
-type Tab = 'all' | 'seasons'
+type Tab = 'all' | 'seasons' | 'games'
 
 /** League history: each owner's career totals, or every team-season ranked. */
 export function AllTimePage() {
   const { leagueId, leagueName } = useLeagueYears()
-  // ?view=seasons for Every Season; nothing for All Time.
+  // ?view=seasons for Every Season, ?view=games for Best Games; nothing for All Time.
   const [params, update] = useUrlState()
-  const tab: Tab = params.get('view') === 'seasons' ? 'seasons' : 'all'
-  const setTab = (t: Tab) => update({ view: t === 'seasons' ? 'seasons' : null })
+  const view = params.get('view')
+  const tab: Tab = view === 'seasons' || view === 'games' ? view : 'all'
+  const setTab = (t: Tab) => update({ view: t === 'all' ? null : t })
   // Every Season's advanced columns, kept in the URL (?more=1) like Standings.
   const showMore = params.get('more') === '1'
 
   const [aggregateData, setAggregateData] = useState<LeagueAggregate | null>(null)
   const [allSeasonsData, setAllSeasonsData] = useState<AllSeasons | null>(null)
+  const [bestGames, setBestGames] = useState<BestGames | null>(null)
   const [showCurrent, setShowCurrent] = useState(true)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -50,7 +60,9 @@ export function AllTimePage() {
     const p =
       tab === 'all'
         ? fetchAggregate(leagueId).then((d) => !cancelled && setAggregateData(d))
-        : fetchAllSeasons(leagueId).then((d) => !cancelled && setAllSeasonsData(d))
+        : tab === 'seasons'
+          ? fetchAllSeasons(leagueId).then((d) => !cancelled && setAllSeasonsData(d))
+          : fetchBestGames(leagueId).then((d) => !cancelled && setBestGames(d))
     p.catch((e: Error) => !cancelled && setError(e.message)).finally(() => !cancelled && setLoading(false))
     return () => {
       cancelled = true
@@ -76,9 +88,22 @@ export function AllTimePage() {
         <button onClick={() => setTab('seasons')} className={tab === 'seasons' ? 'active' : ''}>
           Every Season
         </button>
+        <button onClick={() => setTab('games')} className={tab === 'games' ? 'active' : ''}>
+          Best Games
+        </button>
       </nav>
       {error && <ErrorMessage message={error} />}
       {loading && <TableSkeleton rows={10} cols={9} nameLines={1} toolbar />}
+      {!loading && tab === 'games' && bestGames?.all_time && (
+        <section className="best-games">
+          <p className="subtitle">
+            The {bestGames.all_time.length} most exciting games across{' '}
+            {bestGames.seasons.length} seasons. {BEST_GAMES_EXPLAINER} Ranking within each season lets games
+            from different scoring eras compete.
+          </p>
+          <BestGamesList games={bestGames.all_time} showYear fromLabel="Best Games" />
+        </section>
+      )}
       {!loading && tab === 'all' && aggregateData && (
         <>
           <p className="subtitle">
