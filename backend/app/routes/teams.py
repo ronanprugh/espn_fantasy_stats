@@ -380,10 +380,10 @@ def team_logo(url: str = Query(max_length=2048), ctx: LeagueContext = Depends(ge
     team's `logo_url`; only ESPN's image server is asked."""
     if not logos.is_espn_hosted(url):
         raise HTTPException(status_code=400, detail="Only logos on ESPN's image server come through here.")
-    logo = logos.fetch_logo(ctx.espn_league_id, url, ctx.espn_s2, ctx.swid)
-    if logo is None:
-        raise HTTPException(status_code=404, detail="Couldn't load that logo from ESPN.")
-    data, mime = logo
+    try:
+        data, mime = logos.fetch_logo(ctx.espn_league_id, url, ctx.espn_s2, ctx.swid)
+    except logos.LogoUnavailable as e:
+        raise HTTPException(status_code=404, detail=f"Couldn't load that logo from ESPN: {e}.")
     return Response(
         content=data,
         media_type=mime,
