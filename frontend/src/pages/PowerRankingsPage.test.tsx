@@ -6,7 +6,10 @@ import { prData } from '../lib/powerRankings.fixture'
 import { PowerRankingsPage } from './PowerRankingsPage'
 
 const league = { id: 1, espn_league_id: 1, display_name: 'League' }
-vi.mock('../contexts/LeagueContext', () => ({ useLeague: () => ({ selectedLeague: league }) }))
+vi.mock('../contexts/LeagueContext', () => ({
+  useLeague: () => ({ selectedLeague: league }),
+  useSelectedLeagueId: () => league.espn_league_id,
+}))
 vi.mock('../hooks/useYourTeam', async (original) => ({
   ...(await original<typeof import('../hooks/useYourTeam')>()),
   useYourTeam: () => null,

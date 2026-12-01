@@ -1,10 +1,11 @@
-"""One owner's Team Hub, and head-to-head records between owners.
+"""One owner's Team Hub, head-to-head records between owners, and team
+logos uploaded to ESPN.
 """
 
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
 
-from .. import loaders
+from .. import loaders, logos
 from ..accolades import accolades as count_accolades
 from ..deps import LeagueContext, get_user_league
 from ..errors import espn_failure
@@ -370,3 +371,25 @@ def head_to_head(
         "playoff_ties": po_ties,
         "matchups": matchups,
     }
+
+
+@router.get("/api/leagues/{league_id}/logo")
+def team_logo(url: str = Query(max_length=2048), ctx: LeagueContext = Depends(get_user_league)):
+    """A team logo uploaded to ESPN, fetched with the league's cookies, which
+    a browser can't load from ESPN itself (see app/logos.py). `url` is the
+    team's `logo_url`; only ESPN's image server is asked."""
+    if not logos.is_espn_hosted(url):
+        raise HTTPException(status_code=400, detail="Only logos on ESPN's image server come through here.")
+    logo = logos.fetch_logo(ctx.espn_league_id, url, ctx.espn_s2, ctx.swid)
+    if logo is None:
+        raise HTTPException(status_code=404, detail="Couldn't load that logo from ESPN.")
+    data, mime = logo
+    return Response(
+        content=data,
+        media_type=mime,
+        headers={
+            "Cache-Control": "private, max-age=86400",
+            "Content-Disposition": "inline",
+            "Content-Security-Policy": "default-src 'none'; sandbox",
+        },
+    )

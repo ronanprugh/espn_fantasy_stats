@@ -4195,6 +4195,54 @@
         "summary": "League Info"
       }
     },
+    "/api/leagues/{league_id}/logo": {
+      "get": {
+        "description": "A team logo uploaded to ESPN, fetched with the league's cookies, which\na browser can't load from ESPN itself (see app/logos.py). `url` is the\nteam's `logo_url`; only ESPN's image server is asked.",
+        "operationId": "team_logo_api_leagues__league_id__logo_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "league_id",
+            "required": true,
+            "schema": {
+              "title": "League Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "url",
+            "required": true,
+            "schema": {
+              "maxLength": 2048,
+              "title": "Url",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Team Logo"
+      }
+    },
     "/api/leagues/{league_id}/owner_history": {
       "get": {
         "description": "Every owner's season-by-season results, for Trends and owner pickers.",
