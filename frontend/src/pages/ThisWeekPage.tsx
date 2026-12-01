@@ -19,10 +19,12 @@ import {
   TableSkeleton,
 } from '../components/Loading'
 import { NoLeagueSelected } from '../components/NoLeagueSelected'
+import { TeamLogo } from '../components/TeamLogo'
 import { YourTeamPrompt } from '../components/YourTeamPrompt'
 import { useLeague } from '../contexts/LeagueContext'
 import { useLeagueYears } from '../hooks/useLeagueYears'
 import { usePowerRankings } from '../hooks/usePowerRankings'
+import { useTeamLogos } from '../hooks/useTeamOwners'
 import { useYourTeam } from '../hooks/useYourTeam'
 import { teamHubHref } from '../lib/links'
 import { formatChange, weekLabel } from '../lib/powerRankings'
@@ -162,7 +164,7 @@ export function ThisWeekPage() {
           ) : (
             !error && <TableSkeleton rows={7} cols={4} />
           )}
-          <RankingsBlock pr={pr} />
+          <RankingsBlock pr={pr} leagueId={leagueId} />
         </div>
       </div>
     </div>
@@ -250,6 +252,7 @@ function YourTeamBlock({
 
   const summary = yourTeamSummary(teams, scoreboard, ownerId)
   const hub = teamHubHref(ownerId)
+  const logo = teams.teams.find((t) => t.owners[0]?.id === ownerId)?.logo_url ?? ''
   if (!summary) {
     return (
       <section className="tw-block tw-you">
@@ -262,13 +265,18 @@ function YourTeamBlock({
   return (
     <section className="tw-block tw-you">
       <BlockHeader title="Your team" to={hub} linkLabel="Team Hub" />
-      <Link to={hub} className="tw-you-name">
-        {summary.teamName}
-      </Link>
-      <p className="tw-you-line">
-        <strong>{summary.record}</strong> · {summary.standing}
-        {summary.streak && <> · {summary.streak} streak</>}
-      </p>
+      <div className="tw-you-head">
+        <TeamLogo src={logo} name={summary.teamName} size={48} />
+        <div className="tw-you-text">
+          <Link to={hub} className="tw-you-name">
+            {summary.teamName}
+          </Link>
+          <p className="tw-you-line">
+            <strong>{summary.record}</strong> · {summary.standing}
+            {summary.streak && <> · {summary.streak} streak</>}
+          </p>
+        </div>
+      </div>
       {summary.game && <GameLine label={`Week ${summary.game.week}`} game={summary.game} />}
       {summary.next && <GameLine label={`Next · Week ${summary.next.week}`} game={summary.next} />}
     </section>
@@ -308,7 +316,8 @@ function MatchupsBlock({
   teams: SeasonTeams
 }) {
   const href = `/scoreboard?year=${year}&week=${week}`
-  const ownerOf = (teamId: number) => teams.teams.find((t) => t.team_id === teamId)?.owners[0]?.id
+  const teamOf = (teamId: number) => teams.teams.find((t) => t.team_id === teamId)
+  const ownerOf = (teamId: number) => teamOf(teamId)?.owners[0]?.id
   return (
     <section className="tw-block">
       <BlockHeader title={`Week ${week} matchups${live ? ' · live' : ''}`} to={href} linkLabel="Scoreboard" />
@@ -317,6 +326,7 @@ function MatchupsBlock({
           const yours = !!yourOwner && (ownerOf(m.team_a_id) === yourOwner || ownerOf(m.team_b_id) === yourOwner)
           const side = (id: number, name: string, score: number) => (
             <div className={`tw-m-row${m.winner_id === id ? ' winner' : ''}`}>
+              <TeamLogo src={teamOf(id)?.logo_url ?? ''} name={name} size={20} />
               <span className="tw-m-team">{name}</span>
               <span className="tw-m-score">{score.toFixed(1)}</span>
             </div>
@@ -350,8 +360,11 @@ function ChampionBlock({ teams }: { teams: SeasonTeams }) {
     <section className="tw-block tw-champion">
       <BlockHeader title={`${teams.year} champion`} to={`/playoffs?year=${teams.year}`} linkLabel="Playoffs" />
       <div className="tw-champion-body">
-        <span className="tw-trophy" aria-hidden="true">
-          🏆
+        <span className="tw-champion-badge">
+          <TeamLogo src={champ.logo_url ?? ''} name={champ.team_name} size={56} />
+          <span className="tw-trophy" aria-hidden="true">
+            🏆
+          </span>
         </span>
         <div>
           <Link to={teamHubHref(owner?.id ?? '', { year: teams.year })} className="tw-you-name">
@@ -404,9 +417,12 @@ function StandingsBlock({
             >
               <td className="num">{r.place}</td>
               <td>
-                <Link to={teamHubHref(r.team.owners[0]?.id ?? '', { year: teams.year })} className="team-link">
-                  {r.team.team_name}
-                </Link>
+                <span className="team-with-logo">
+                  <TeamLogo src={r.team.logo_url ?? ''} name={r.team.team_name} size={20} />
+                  <Link to={teamHubHref(r.team.owners[0]?.id ?? '', { year: teams.year })} className="team-link">
+                    {r.team.team_name}
+                  </Link>
+                </span>
               </td>
               <td className="num">{formatDashRecord(r.team.wins, r.team.losses, r.team.ties)}</td>
               <td className="num">{r.team.points_for.toFixed(1)}</td>
@@ -421,9 +437,11 @@ function StandingsBlock({
   )
 }
 
-function RankingsBlock({ pr }: { pr: ReturnType<typeof usePowerRankings> }) {
-  if (pr.loading && !pr.data) return <ListSkeleton rows={5} />
+function RankingsBlock({ pr, leagueId }: { pr: ReturnType<typeof usePowerRankings>; leagueId: number }) {
   const latest = pr.hasData ? latestRankings(pr.data) : null
+  // The rankings name each season's ESPN team ids.
+  const logoOf = useTeamLogos(leagueId, latest ? [latest.season.season] : [])
+  if (pr.loading && !pr.data) return <ListSkeleton rows={5} />
   if (!latest) return null
   const { season, week, top } = latest
   const nameOf = (teamId: number) => season.teams.find((t) => t.team_id === teamId)?.team_name ?? `Team ${teamId}`
@@ -438,6 +456,7 @@ function RankingsBlock({ pr }: { pr: ReturnType<typeof usePowerRankings> }) {
         {top.map((e) => (
           <li key={e.team_id}>
             <span className="tw-rank">{e.rank}</span>
+            <TeamLogo src={logoOf(season.season, e.team_id)} name={nameOf(e.team_id)} size={20} className="tw-rank-logo" />
             <span className="tw-rank-team">{nameOf(e.team_id)}</span>
             <span
               className={`pr-move ${e.change == null ? '' : e.change > 0 ? 'pos' : e.change < 0 ? 'neg' : 'flat'}`}

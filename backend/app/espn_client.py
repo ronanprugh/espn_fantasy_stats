@@ -308,6 +308,8 @@ def aggregate_by_owner(seasons: list[dict]) -> list[dict]:
                 }
             row = agg[oid]
             row["owner_name"] = f"{owner['first_name']} {owner['last_name']}".strip()
+            # Seasons run oldest to newest, so the latest season's logo wins.
+            row["logo_url"] = team.get("logo_url", "")
             name = team["team_name"]
             if name in row["team_names"]:
                 row["team_names"].remove(name)
@@ -365,11 +367,13 @@ def build_owner_history(seasons: list[dict]) -> list[dict]:
                     "owner_id": oid,
                     "owner_name": "",
                     "current_team_name": "",
+                    "current_logo_url": "",
                     "seasons": [],
                 }
             row = by_owner[oid]
             row["owner_name"] = f"{owner['first_name']} {owner['last_name']}".strip()
             row["current_team_name"] = team["team_name"]
+            row["current_logo_url"] = team.get("logo_url", "")
             row["seasons"].append({
                 "year": season["year"],
                 "team_name": team["team_name"],
@@ -834,6 +838,9 @@ def serialize_teams(league: League) -> list[dict]:
             "team_id": t.team_id,
             "team_name": t.team_name,
             "abbrev": t.team_abbrev,
+            # The image the owner picked on ESPN, or "" for none. Any URL:
+            # ESPN's own uploads, or a link to anywhere on the web.
+            "logo_url": t.logo_url or "",
             "owners": [
                 {
                     "id": o.get("id", ""),

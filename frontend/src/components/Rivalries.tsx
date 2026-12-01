@@ -5,6 +5,7 @@ import { headToHeadHref } from '../lib/links'
 import { rivalryCallouts, winRate } from '../lib/rivalries'
 import { formatDashRecord, formatRate } from '../lib/seasonStats'
 import { SortableTh, type SortDir } from './SortableTh'
+import { TeamLogo } from './TeamLogo'
 
 type SortKey = 'opponent' | 'meetings' | 'record' | 'win_pct' | 'avg_pf' | 'avg_pa' | 'playoffs' | 'last'
 
@@ -43,7 +44,14 @@ const lastLabel = (r: Rivalry) => {
  * head-to-head for that pair as a new page (a real link), so Back returns
  * here.
  */
-export function Rivalries({ summary }: { summary: RivalrySummary }) {
+export function Rivalries({
+  summary,
+  logo,
+}: {
+  summary: RivalrySummary
+  /** Each opponent's latest logo (see TeamLogo). */
+  logo: (ownerId: string) => string | undefined
+}) {
   const [sortKey, setSortKey] = useState<SortKey>('meetings')
   const [sortDir, setSortDir] = useState<SortDir>('desc')
   const { best, toughest, mostPlayed } = rivalryCallouts(summary.opponents)
@@ -123,6 +131,7 @@ export function Rivalries({ summary }: { summary: RivalrySummary }) {
             {sorted.map((r) => (
               <tr key={r.opponent_id} className="clickable-row link-row">
                 <td className={`owner-line ${PINNED}`}>
+                  <TeamLogo src={logo(r.opponent_id)} name={r.opponent_team_name} size={22} className="owner-line-logo" />
                   <Link to={href(r)} className="team-link owner-line-name">
                     {r.opponent_name}
                   </Link>

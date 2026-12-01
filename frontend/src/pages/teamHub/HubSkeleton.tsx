@@ -7,6 +7,7 @@ export function HubSkeleton() {
   return (
     <SkeletonRegion className="hub-skeleton">
       <section className="hub-header">
+        <SkeletonBlock width="64px" height={64} className="skeleton-logo hub-logo" />
         <div className="hub-header-main">
           <SkeletonBlock width="240px" height={26} />
           <SkeletonBlock width="320px" height={16} className="skeleton-gap" />

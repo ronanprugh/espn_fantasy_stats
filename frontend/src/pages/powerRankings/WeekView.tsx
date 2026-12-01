@@ -6,6 +6,8 @@ import {
   type PowerRankings,
   type PowerRankingSeason,
 } from '../../api'
+import { TeamLogo } from '../../components/TeamLogo'
+import { useTeamLogos } from '../../hooks/useTeamOwners'
 import { isYours, useYourTeam } from '../../hooks/useYourTeam'
 import { formatChange, isAssumed, ordinal, postIndex, sourceLabel, teamIn, weekLabel } from '../../lib/powerRankings'
 import { type OpenPost, rankingsHref, Blurb, previewLabel, fmtDate } from './shared'
@@ -26,6 +28,8 @@ export function WeekView({
   leagueId: number
 }) {
   const posts = postIndex(data)
+  // Rankings name the season's ESPN team ids.
+  const logoOf = useTeamLogos(leagueId, [season.season])
   // Open on the most recent posted week, not a carried-over one.
   const latestPosted = [...season.weeks].reverse().find((w) => w.source === 'posted') ?? season.weeks[season.weeks.length - 1]
   const w = season.weeks.find((x) => x.week === weekParam) ?? latestPosted
@@ -119,11 +123,17 @@ export function WeekView({
           return (
             <li
               key={e.team_id}
-              className={`pr-row${isAssumed(w) ? ' assumed' : ''}${e.rank === 1 ? ' top' : ''}${
+              className={`pr-row with-logo${isAssumed(w) ? ' assumed' : ''}${e.rank === 1 ? ' top' : ''}${
                 isYours(yourTeam, t?.owner_id) ? ' your-team' : ''
               }`}
             >
               <div className="pr-rank">{e.rank}</div>
+              <TeamLogo
+                src={logoOf(season.season, e.team_id)}
+                name={t?.team_name ?? e.written_name}
+                size={40}
+                className="pr-logo"
+              />
               <div className="pr-main">
                 <div className="pr-team-line">
                   {t ? (

@@ -145,6 +145,7 @@ export function CardGridSkeleton({
             <div key={i} className="scoreboard-card skeleton-card">
               <div className="sb-row">
                 <div className="sb-team">
+                  <SkeletonBlock width="36px" height={36} className="skeleton-logo sb-logo" />
                   <SkeletonBlock width={CELL_WIDTHS[i % CELL_WIDTHS.length]} height={15} />
                   <SkeletonBlock width="45%" height={11} className="skeleton-sub" />
                 </div>
@@ -153,6 +154,7 @@ export function CardGridSkeleton({
                   <SkeletonBlock width="40px" height={10} className="skeleton-sub" />
                 </div>
                 <div className="sb-team right">
+                  <SkeletonBlock width="36px" height={36} className="skeleton-logo sb-logo" />
                   <SkeletonBlock width={CELL_WIDTHS[(i + 2) % CELL_WIDTHS.length]} height={15} />
                   <SkeletonBlock width="45%" height={11} className="skeleton-sub" />
                 </div>

@@ -1,6 +1,7 @@
 /** Head to Head, Summary: each owner's record against the field, on desktop and phone. */
 import { type HeadToHeadStats } from '../../api'
 import { TeamLink } from '../../components/TeamLink'
+import { TeamLogo } from '../../components/TeamLogo'
 import { type OwnerPrStats, type RankLookup } from '../../lib/powerRankings'
 import { summaryRows } from '../../lib/rivalries'
 
@@ -28,7 +29,18 @@ export function RankedRecord({ data, look }: { data: HeadToHeadStats; look: Rank
   )
 }
 
-export function H2HSummary({ data, pr }: { data: HeadToHeadStats; pr?: Map<string, OwnerPrStats> }) {
+/** An owner's latest logo: undefined until the owners are in (see TeamLogo). */
+export type OwnerLogo = (ownerId: string) => string | undefined
+
+export function H2HSummary({
+  data,
+  pr,
+  logo,
+}: {
+  data: HeadToHeadStats
+  pr?: Map<string, OwnerPrStats>
+  logo: OwnerLogo
+}) {
   const rows = summaryRows(data, pr)
 
   return (
@@ -39,12 +51,14 @@ export function H2HSummary({ data, pr }: { data: HeadToHeadStats; pr?: Map<strin
           <tr>
             <th></th>
             <th>
+              <TeamLogo src={logo(data.owner_a_id)} name={data.owner_a_team_name} size={40} className="h2h-logo" />
               <div className="h2h-team">
                 <TeamLink ownerId={data.owner_a_id}>{data.owner_a_team_name}</TeamLink>
               </div>
               <div className="h2h-owner">{data.owner_a_name}</div>
             </th>
             <th>
+              <TeamLogo src={logo(data.owner_b_id)} name={data.owner_b_team_name} size={40} className="h2h-logo" />
               <div className="h2h-team">
                 <TeamLink ownerId={data.owner_b_id}>{data.owner_b_team_name}</TeamLink>
               </div>
@@ -73,7 +87,15 @@ export function H2HSummary({ data, pr }: { data: HeadToHeadStats; pr?: Map<strin
  * team headings become a sticky-free banner at the top, and each stat is a row
  * that fits the width because the label sits between the two figures rather
  * than in a column of its own. */
-export function H2HSummaryMobile({ data, pr }: { data: HeadToHeadStats; pr?: Map<string, OwnerPrStats> }) {
+export function H2HSummaryMobile({
+  data,
+  pr,
+  logo,
+}: {
+  data: HeadToHeadStats
+  pr?: Map<string, OwnerPrStats>
+  logo: OwnerLogo
+}) {
   const rows = summaryRows(data, pr)
   const aLeads = data.owner_a_wins > data.owner_b_wins
   const bLeads = data.owner_b_wins > data.owner_a_wins
@@ -84,6 +106,7 @@ export function H2HSummaryMobile({ data, pr }: { data: HeadToHeadStats; pr?: Map
       <div className="h2h-card">
         <div className="h2h-card-head">
           <div className={`h2h-card-team${aLeads ? ' leading' : ''}`}>
+            <TeamLogo src={logo(data.owner_a_id)} name={data.owner_a_team_name} size={32} className="h2h-logo" />
             <div className="h2h-card-name">
               <TeamLink ownerId={data.owner_a_id}>{data.owner_a_team_name}</TeamLink>
             </div>
@@ -96,6 +119,7 @@ export function H2HSummaryMobile({ data, pr }: { data: HeadToHeadStats; pr?: Map
             {data.ties > 0 && <span className="ties">({data.ties} T)</span>}
           </div>
           <div className={`h2h-card-team right${bLeads ? ' leading' : ''}`}>
+            <TeamLogo src={logo(data.owner_b_id)} name={data.owner_b_team_name} size={32} className="h2h-logo" />
             <div className="h2h-card-name">
               <TeamLink ownerId={data.owner_b_id}>{data.owner_b_team_name}</TeamLink>
             </div>

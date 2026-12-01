@@ -25,3 +25,16 @@ def test_in_progress_marks_the_whole_season():
     assert [s["in_progress"] for s in owners["o2"]["seasons"]] == [False, True]
     # final_standing falls back to the current standing while in progress.
     assert o1[1]["final_standing"] == 1
+
+
+def test_owners_carry_their_latest_logo():
+    """A logo changed between seasons shows the newer one; a season cached
+    before logos were stored (no logo_url) reads as none."""
+    from app.espn_client import aggregate_by_owner
+
+    old = _team(1, "o1", 1, 1)
+    new = {**_team(1, "o1", 1, 1), "logo_url": "https://example.com/new.png"}
+    seasons = [{"year": 2024, "teams": [old]}, {"year": 2025, "teams": [new]}]
+    assert build_owner_history(seasons)[0]["current_logo_url"] == "https://example.com/new.png"
+    assert aggregate_by_owner(seasons)[0]["logo_url"] == "https://example.com/new.png"
+    assert build_owner_history(seasons[:1])[0]["current_logo_url"] == ""

@@ -1224,6 +1224,20 @@ body {
 
 .hub-header-main {
   min-width: 0;
+  /* Beside the logo, taking the room the trophies leave. */
+  flex: 1 1 240px;
+}
+
+.hub-header .hub-logo {
+  margin-right: -8px;
+}
+
+@media (max-width: 600px) {
+  .hub-header .hub-logo {
+    width: 48px;
+    height: 48px;
+    font-size: 19px;
+  }
 }
 
 /* Trophy cabinet */
@@ -1921,6 +1935,21 @@ table.teams td.team-cell {
   display: block;
   font-size: 12px;
   color: var(--text-muted);
+}
+
+/* The logo beside the name-over-owner block. */
+.team-cell-inner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.team-cell-text {
+  min-width: 0;
+}
+
+.owner-line-logo {
+  margin-right: 8px;
 }
 
 /* All Time's owner cell: the owner, then their latest team in muted type on
@@ -3005,6 +3034,14 @@ a.scoreboard-card:focus-visible {
   font-weight: 600;
 }
 
+.h2h-table .h2h-logo {
+  margin-bottom: 6px;
+}
+
+.h2h-card-team .h2h-logo {
+  margin-bottom: 4px;
+}
+
 .h2h-table .h2h-team {
   font-size: 14px;
   color: var(--text-strong);
@@ -3499,12 +3536,12 @@ a.rivalry-callout:focus-visible {
 
 .standings-list li {
   display: grid;
-  grid-template-columns: 32px 1fr auto auto;
+  grid-template-columns: 32px auto 1fr auto auto;
   gap: 8px;
   padding: 6px 8px;
   border-bottom: 1px solid var(--border-soft);
   font-size: 14px;
-  align-items: baseline;
+  align-items: center;
   color: var(--text-primary);
 }
 
@@ -3737,6 +3774,8 @@ a.rivalry-callout:focus-visible {
   border-radius: 8px;
   background: var(--bg-card);
 }
+/* Weekly view: the team's logo between the rank and the team. */
+.pr-row.with-logo { grid-template-columns: 44px auto minmax(0, 1fr); }
 .pr-row.top { border-color: var(--accent); }
 .pr-row.assumed { border-style: dashed; background: transparent; }
 /* Your team: tinted with a leading accent bar (after .assumed, so it keeps
@@ -3913,6 +3952,8 @@ button.cov:focus-visible, .pr-week-pill:focus-visible, .bump-legend-item:focus-v
 
 @media (max-width: 600px) {
   .pr-row { grid-template-columns: 32px minmax(0, 1fr); gap: 10px; padding: 10px 12px; }
+  .pr-row.with-logo { grid-template-columns: 32px auto minmax(0, 1fr); }
+  .pr-row .pr-logo { width: 32px; height: 32px; font-size: 13px; }
   .pr-rank { font-size: 22px; }
   .pr-team { font-size: 15px; }
 }
@@ -3951,6 +3992,11 @@ button.cov:focus-visible, .pr-week-pill:focus-visible, .bump-legend-item:focus-v
 }
 
 /* The shimmer: a lighter band sweeping across each block. */
+.skeleton.skeleton-logo {
+  flex: none;
+  border-radius: 50%;
+}
+
 .skeleton::after {
   content: "";
   position: absolute;
@@ -4146,6 +4192,30 @@ button.cov:focus-visible, .pr-week-pill:focus-visible, .bump-legend-item:focus-v
   text-decoration: underline;
 }
 
+.tw-you-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.tw-you-text {
+  min-width: 0;
+}
+
+/* The champion's logo with the trophy tucked against its corner. */
+.tw-champion-badge {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+}
+
+.tw-champion-badge .tw-trophy {
+  position: absolute;
+  right: -8px;
+  bottom: -6px;
+  font-size: 24px;
+}
+
 .tw-you-line {
   margin: 4px 0 0;
   font-size: 15px;
@@ -4246,7 +4316,12 @@ button.cov:focus-visible, .pr-week-pill:focus-visible, .bump-legend-item:focus-v
   border-top: 1px solid var(--border-divider);
 }
 
+.tw-m-row {
+  align-items: center;
+}
+
 .tw-m-team {
+  flex: 1;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -4366,6 +4441,10 @@ button.cov:focus-visible, .pr-week-pill:focus-visible, .bump-legend-item:focus-v
   font-variant-numeric: tabular-nums;
 }
 
+.tw-rank-logo {
+  align-self: center;
+}
+
 .tw-rank-team {
   flex: 1;
   min-width: 0;
@@ -4396,6 +4475,18 @@ button.cov:focus-visible, .pr-week-pill:focus-visible, .bump-legend-item:focus-v
 
 .bs-board-team .bs-team-name {
   font-size: 18px;
+}
+
+.box-matchup-header .bs-logo {
+  margin-bottom: 6px;
+}
+
+@media (max-width: 600px) {
+  .box-matchup-header .bs-logo {
+    width: 36px;
+    height: 36px;
+    font-size: 14px;
+  }
 }
 
 .bs-board-scores {
@@ -4684,6 +4775,18 @@ button.cov:focus-visible, .pr-week-pill:focus-visible, .bump-legend-item:focus-v
 
 .sb-team.right .team-owner {
   justify-content: flex-end;
+}
+
+.sb-team .sb-logo {
+  margin-bottom: 6px;
+}
+
+@media (max-width: 600px) {
+  .sb-team .sb-logo {
+    width: 30px;
+    height: 30px;
+    font-size: 12px;
+  }
 }
 
 .sb-bye {
@@ -5259,4 +5362,49 @@ button.cov:focus-visible, .pr-week-pill:focus-visible, .bump-legend-item:focus-v
 .tx-more {
   margin: 20px 0 0;
   font-size: 14px;
+}
+
+/* ------------------------------------------------------------------ *
+ * Team logos (components/TeamLogo.tsx): ESPN's image in a circle, or the
+ * team's initials when it has none. Sized by --team-logo-size, set inline.
+ * ------------------------------------------------------------------ */
+.team-logo {
+  --team-logo-size: 24px;
+  flex: none;
+  display: inline-block;
+  width: var(--team-logo-size);
+  height: var(--team-logo-size);
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--bg-subtle);
+  vertical-align: middle;
+}
+
+.team-logo.monogram {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: max(9px, calc(var(--team-logo-size) * 0.4));
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: var(--text-secondary);
+  background: var(--bg-hover);
+  user-select: none;
+}
+
+/* A name with its logo before it, kept on one line. */
+.team-with-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+  vertical-align: middle;
+}
+
+.team-with-logo > :last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }

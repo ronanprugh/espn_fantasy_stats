@@ -2,11 +2,12 @@ import { createContext, useContext } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import type { PlayoffMatchup, PlayoffTeam, SeasonPlayoffs } from '../api'
 import { useIsMobile } from '../hooks/useIsMobile'
-import { useTeamOwners } from '../hooks/useTeamOwners'
+import { useTeamLogos, useTeamOwners } from '../hooks/useTeamOwners'
 import { useFromHere } from '../hooks/useFromHere'
 import { isYours, useYourTeam } from '../hooks/useYourTeam'
 import { teamHubHref } from '../lib/links'
 import { TeamLink } from './TeamLink'
+import { TeamLogo } from './TeamLogo'
 
 /* Bracket geometry.
  *
@@ -29,6 +30,8 @@ type BracketMetrics = {
   Y_GAP: number
   TEXT_PAD_X: number
   FONT: number
+  /** The team logo's size, before the seed and name. */
+  LOGO: number
 }
 
 const DESKTOP_METRICS: BracketMetrics = {
@@ -39,6 +42,7 @@ const DESKTOP_METRICS: BracketMetrics = {
   Y_GAP: 28,
   TEXT_PAD_X: 18,
   FONT: 13,
+  LOGO: 26,
 }
 
 const COMPACT_METRICS: BracketMetrics = {
@@ -49,14 +53,15 @@ const COMPACT_METRICS: BracketMetrics = {
   Y_GAP: 18,
   TEXT_PAD_X: 10,
   FONT: 12,
+  LOGO: 20,
 }
 
 const MetricsContext = createContext<BracketMetrics>(DESKTOP_METRICS)
 const useMetrics = () => useContext(MetricsContext)
 
 /** Each bracket team's Team Hub link for this season, once its owner is
- * known, and whether it is your team. */
-type TeamInfo = { href?: string; yours: boolean }
+ * known, whether it is your team, and its logo (see TeamLogo). */
+type TeamInfo = { href?: string; yours: boolean; logo?: string }
 const TeamInfoContext = createContext<(teamId: number) => TeamInfo>(() => ({ yours: false }))
 
 type BracketNode = {
@@ -208,7 +213,10 @@ const pixelY = (yUnit: number, m: BracketMetrics) => yUnit * (m.BOX_H + m.Y_GAP)
  * through the score and out of the box. Truncation is by character count, which
  * is approximate for a proportional face but errs on the safe side at the width
  * budget each metric set allows. */
-const nameLimit = (m: BracketMetrics) => (m === COMPACT_METRICS ? 18 : 30)
+const nameLimit = (m: BracketMetrics) => (m === COMPACT_METRICS ? 16 : 27)
+/** Where the seed and name start: after the logo. */
+const LOGO_GAP = 8
+const nameX = (m: BracketMetrics) => m.TEXT_PAD_X + m.LOGO + LOGO_GAP
 const truncate = (s: string, max: number) => (s.length > max ? `${s.slice(0, max - 1)}…` : s)
 
 function Connector({
@@ -327,11 +335,11 @@ function TeamRow({
       </g>
     )
   }
-  const { href, yours } = teamInfo(team.team_id)
+  const { href, yours, logo } = teamInfo(team.team_id)
   const name = (
     <text
       className="bracket-text"
-      x={m.TEXT_PAD_X}
+      x={nameX(m)}
       y={textY}
       fontSize={m.FONT}
       fontWeight={isWinner || yours ? 600 : 400}
@@ -350,6 +358,11 @@ function TeamRow({
           <rect className="bracket-your-bar" x={0} y={6} width={3} height={m.ROW_H - 12} rx={1.5} />
         </>
       )}
+      {/* HTML inside the SVG, so the logo gets TeamLogo's fallback to the
+       * team's initials when its image won't load. */}
+      <foreignObject x={m.TEXT_PAD_X} y={(m.ROW_H - m.LOGO) / 2} width={m.LOGO} height={m.LOGO}>
+        <TeamLogo src={logo} name={team.team_name} size={m.LOGO} />
+      </foreignObject>
       {/* An SVG <a>: the name opens the team's Team Hub. Its click stops here
        * so the match box around it doesn't open the box score as well. */}
       {href ? (
@@ -511,10 +524,15 @@ export function PlayoffBracket({ data }: { data: SeasonPlayoffs }) {
   const metrics = isMobile ? COMPACT_METRICS : DESKTOP_METRICS
   const teamsById = new Map(data.teams.map((t) => [t.team_id, t]))
   const ownerOf = useTeamOwners(data.league_id, [data.year])
+  const logoOf = useTeamLogos(data.league_id, [data.year])
   const yourTeam = useYourTeam()
   const teamInfo = (teamId: number): TeamInfo => {
     const owner = ownerOf(data.year, teamId)
-    return { href: owner ? teamHubHref(owner, { year: data.year }) : undefined, yours: isYours(yourTeam, owner) }
+    return {
+      href: owner ? teamHubHref(owner, { year: data.year }) : undefined,
+      yours: isYours(yourTeam, owner),
+      logo: logoOf(data.year, teamId),
+    }
   }
   const weeks = data.playoff_weeks
   if (weeks.length === 0) {
@@ -584,6 +602,7 @@ export function PlayoffBracket({ data }: { data: SeasonPlayoffs }) {
               {standings.map((t) => (
                 <li key={t.team_id} className={teamInfo(t.team_id).yours ? 'your-team' : undefined}>
                   <span className="rank">{t.final_standing}.</span>
+                  <TeamLogo src={logoOf(data.year, t.team_id)} name={t.team_name} size={22} />
                   <TeamLink ownerId={ownerOf(data.year, t.team_id)} year={data.year} className="team">
                     {t.team_name}
                   </TeamLink>

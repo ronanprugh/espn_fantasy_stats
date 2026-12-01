@@ -13,7 +13,8 @@ import {
 } from '../api'
 import { useLeague } from '../contexts/LeagueContext'
 import { useIsMobile } from '../hooks/useIsMobile'
-import { useTeamOwners } from '../hooks/useTeamOwners'
+import { TeamLogo } from '../components/TeamLogo'
+import { useTeamLogos, useTeamOwners } from '../hooks/useTeamOwners'
 import { TeamLink } from '../components/TeamLink'
 import { headToHeadHref } from '../lib/links'
 import { readFrom } from '../hooks/useFromHere'
@@ -69,6 +70,7 @@ export function BoxScorePage() {
   const ownerOf = useTeamOwners(selectedLeague?.espn_league_id, [year])
   const ownerA = ownerOf(year, teamA)
   const ownerB = ownerOf(year, teamB)
+  const logoOf = useTeamLogos(selectedLeague?.espn_league_id, [year])
 
   const leagueId = selectedLeague?.espn_league_id
   useEffect(() => {
@@ -139,7 +141,14 @@ export function BoxScorePage() {
         <p className="subtitle">Couldn't find that matchup.</p>
       )}
 
-      {matchup && <MatchupBody matchup={matchup} owner={(teamId) => ownerOf(year, teamId)} year={year} />}
+      {matchup && (
+        <MatchupBody
+          matchup={matchup}
+          owner={(teamId) => ownerOf(year, teamId)}
+          logo={(teamId) => logoOf(year, teamId)}
+          year={year}
+        />
+      )}
     </div>
   )
 }
@@ -150,15 +159,26 @@ export function BoxScorePage() {
  * thing a box score exists to make easy. The mobile shape interleaves them into
  * a single slot-per-row sheet instead, mirrored about the slot column. */
 type OwnerOf = (teamId: number) => string | undefined
+type LogoOf = (teamId: number) => string | undefined
 
-function MatchupBody({ matchup, owner, year }: { matchup: BoxScoreMatchup; owner: OwnerOf; year: number }) {
+function MatchupBody({
+  matchup,
+  owner,
+  logo,
+  year,
+}: {
+  matchup: BoxScoreMatchup
+  owner: OwnerOf
+  logo: LogoOf
+  year: number
+}) {
   const isMobile = useIsMobile()
   const { home, away } = matchup
   const ahead = slotWinners(home, away)
 
   return (
     <>
-      <MatchupHeader matchup={matchup} owner={owner} year={year} />
+      <MatchupHeader matchup={matchup} owner={owner} logo={logo} year={year} />
       {home && away ? (
         <MirroredLineups home={home} away={away} wide={!isMobile} />
       ) : (
@@ -308,9 +328,22 @@ function PlayerCell({ player, side, full = false }: { player: BoxPlayer | null; 
   )
 }
 
-function MatchupHeader({ matchup, owner, year }: { matchup: BoxScoreMatchup; owner: OwnerOf; year: number }) {
+function MatchupHeader({
+  matchup,
+  owner,
+  logo,
+  year,
+}: {
+  matchup: BoxScoreMatchup
+  owner: OwnerOf
+  logo: LogoOf
+  year: number
+}) {
   const h = matchup.home
   const a = matchup.away
+  const badge = (t: BoxScoreTeam) => (
+    <TeamLogo src={logo(t.team_id)} name={t.team_name} size={48} className="bs-logo" />
+  )
   const name = (t: BoxScoreTeam) => (
     <TeamLink ownerId={owner(t.team_id)} year={year}>
       {t.team_name}
@@ -321,6 +354,7 @@ function MatchupHeader({ matchup, owner, year }: { matchup: BoxScoreMatchup; own
     return (
       <section className="box-matchup-header">
         <div className="bs-team">
+          {badge(t)}
           <div className="bs-team-name">{name(t)}</div>
           <div className="bs-team-owner">{t.owner_name}</div>
         </div>
@@ -338,6 +372,7 @@ function MatchupHeader({ matchup, owner, year }: { matchup: BoxScoreMatchup; own
   return (
     <section className="box-matchup-header bs-board">
       <div className="bs-board-team">
+        {badge(h)}
         <div className="bs-team-name">{name(h)}</div>
         <div className="bs-team-owner">{h.owner_name}</div>
       </div>
@@ -353,6 +388,7 @@ function MatchupHeader({ matchup, owner, year }: { matchup: BoxScoreMatchup; own
         </div>
       </div>
       <div className="bs-board-team right">
+        {badge(a)}
         <div className="bs-team-name">{name(a)}</div>
         <div className="bs-team-owner">{a.owner_name}</div>
       </div>

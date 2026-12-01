@@ -19,6 +19,7 @@ import { TeamPowerRankings } from '../components/TeamPowerRankings'
 import { YourTeamPrompt } from '../components/YourTeamPrompt'
 import { SeasonPicker } from '../components/SeasonPicker'
 import { H2HLink } from '../components/TeamLink'
+import { TeamLogo } from '../components/TeamLogo'
 import { useTeamOwners } from '../hooks/useTeamOwners'
 import { useFromHere } from '../hooks/useFromHere'
 import { hubHeadline } from '../lib/teamHub'
@@ -196,6 +197,14 @@ export function TeamHubPage() {
       {!loading && hub && (
         <>
           <section className="hub-header">
+            {/* The selected season's logo: owners change them, and the season
+             * picker walks back through them. */}
+            <TeamLogo
+              src={hub.selected_logo_url ?? ''}
+              name={hub.selected_team_name}
+              size={64}
+              className="hub-logo"
+            />
             <div className="hub-header-main">
               <h3 className="hub-team-name">{hub.current_team_name}</h3>
               {/* Record and standing first: what you open Team Hub to see. */}

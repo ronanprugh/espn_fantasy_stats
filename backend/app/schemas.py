@@ -332,6 +332,8 @@ class TeamHub(BaseModel):
     selected_year: int
     selected_team_id: int
     selected_team_name: str
+    # The team's logo that season, or "".
+    selected_logo_url: str = ""
     selected_finish: int
     selected_avg_pf: float
 
@@ -363,6 +365,8 @@ class Team(BaseModel):
     team_id: int
     team_name: str
     abbrev: str
+    # The team's logo on ESPN, or "" for none.
+    logo_url: str = ""
     owners: List[Owner]
     wins: int
     losses: int
@@ -414,6 +418,8 @@ class OwnerAggregate(BaseModel):
     owner_id: str
     owner_name: str
     team_names: List[str]
+    # The latest season's logo, or "".
+    logo_url: str = ""
     seasons_played: int
     avg_finish: float
     wins: int
@@ -488,6 +494,8 @@ class OwnerHistory(BaseModel):
     owner_id: str
     owner_name: str
     current_team_name: str
+    # The latest season's logo, or "".
+    current_logo_url: str = ""
     seasons: List[OwnerSeason]
 
 

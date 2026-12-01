@@ -1,5 +1,6 @@
 import { Fragment, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { TeamLink } from './TeamLink'
+import { TeamLogo } from './TeamLogo'
 import { isYours, useYourTeam } from '../hooks/useYourTeam'
 import type { CloseGameRecord, CloseGames, SeasonTeams, Team } from '../api'
 import {
@@ -276,10 +277,15 @@ export function SeasonHistoryTable({
       label: 'Team',
       cell: (r, c) => (
         <td className={`team-cell ${c}`}>
-          <TeamLink ownerId={r.team.owners[0]?.id} year={r.year} className="team-cell-name">
-            <span title={r.team.team_name}>{r.team.team_name}</span>
-          </TeamLink>
-          <span className="team-cell-owner">{ownerName(r.team)}</span>
+          <div className="team-cell-inner">
+            <TeamLogo src={r.team.logo_url ?? ''} name={r.team.team_name} size={28} />
+            <div className="team-cell-text">
+              <TeamLink ownerId={r.team.owners[0]?.id} year={r.year} className="team-cell-name">
+                <span title={r.team.team_name}>{r.team.team_name}</span>
+              </TeamLink>
+              <span className="team-cell-owner">{ownerName(r.team)}</span>
+            </div>
+          </div>
         </td>
       ),
     },

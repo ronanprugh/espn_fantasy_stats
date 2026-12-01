@@ -310,6 +310,9 @@ export type Team = {
   team_id: number
   team_name: string
   abbrev: string
+  /** The team's logo on ESPN, "" for none. Optional: an older backend
+   * doesn't send it. */
+  logo_url?: string
   owners: Owner[]
   wins: number
   losses: number
@@ -374,6 +377,8 @@ export type OwnerAggregate = {
   owner_id: string
   owner_name: string
   team_names: string[]
+  /** The latest season's logo, "" for none. */
+  logo_url?: string
   seasons_played: number
   avg_finish: number
   wins: number
@@ -471,6 +476,8 @@ export type OwnerHistory = {
   owner_id: string
   owner_name: string
   current_team_name: string
+  /** The latest season's logo, "" for none. */
+  current_logo_url?: string
   seasons: OwnerSeason[]
 }
 
@@ -762,6 +769,8 @@ export type TeamHub = {
   selected_year: number
   selected_team_id: number
   selected_team_name: string
+  /** The team's logo that season, "" for none. */
+  selected_logo_url?: string
   selected_finish: number
   selected_avg_pf: number
   seasons_played: number

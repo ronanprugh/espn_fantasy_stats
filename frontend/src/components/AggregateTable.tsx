@@ -4,6 +4,7 @@ import { formatDashRecord } from '../lib/seasonStats'
 import type { OwnerPrStats } from '../lib/powerRankings'
 import { SortableTh, type SortDir } from './SortableTh'
 import { TeamLink } from './TeamLink'
+import { TeamLogo } from './TeamLogo'
 import { isYours, useYourTeam } from '../hooks/useYourTeam'
 
 type SortKey =
@@ -138,6 +139,7 @@ export function AggregateTable({
           {sorted.map((o) => (
             <tr key={o.owner_id} className={isYours(yourTeam, o.owner_id) ? 'your-team' : undefined}>
               <td className={`owner-line ${PINNED}`}>
+                <TeamLogo src={o.logo_url ?? ''} name={o.team_names[0] ?? o.owner_name} size={22} className="owner-line-logo" />
                 <TeamLink ownerId={o.owner_id} className="owner-line-name">
                   {o.owner_name}
                 </TeamLink>
