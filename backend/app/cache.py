@@ -23,7 +23,8 @@ from .models import Cache
 
 # Every key in use. Bump a key's version when its payload's shape changes;
 # the old rows are then unreachable, and `prune` deletes them.
-TEAMS = "teams_v3"
+# v4: carries each team's logo_url.
+TEAMS = "teams_v4"
 MATCHUPS = "matchups_v2"
 SCOREBOARD = "scoreboard_v2"
 PLAYOFFS = "playoffs_v1"

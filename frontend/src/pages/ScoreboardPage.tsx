@@ -19,7 +19,8 @@ import { SeasonPicker } from '../components/SeasonPicker'
 import { WeekStepper } from '../components/WeekStepper'
 import { isLive, isUnplayed, weekExtremes } from '../lib/scoreboard'
 import { TeamLink } from '../components/TeamLink'
-import { useTeamOwners } from '../hooks/useTeamOwners'
+import { TeamLogo } from '../components/TeamLogo'
+import { useTeamLogos, useTeamOwners } from '../hooks/useTeamOwners'
 import { useSwipe } from '../hooks/useSwipe'
 import { useFromHere } from '../hooks/useFromHere'
 import { isYours, useYourTeam } from '../hooks/useYourTeam'
@@ -48,6 +49,7 @@ export function ScoreboardPage() {
   const [error, setError] = useState<string | null>(null)
   const pr = usePowerRankings(leagueId)
   const ownerOf = useTeamOwners(leagueId, year === '' ? [] : [year])
+  const logoOf = useTeamLogos(leagueId, year === '' ? [] : [year])
   // The swipe handler calls whatever stepWeek the latest render defined.
   const stepWeekRef = useRef<(dir: -1 | 1) => void>(() => {})
   const swipe = useSwipe((dir) => stepWeekRef.current(dir === 'left' ? 1 : -1))
@@ -164,6 +166,7 @@ export function ScoreboardPage() {
                 matchup={m}
                 rank={look ? (teamId) => look(year as number, m.week, teamId) : undefined}
                 owner={(teamId) => ownerOf(year as number, teamId)}
+                logo={(teamId) => logoOf(year as number, teamId)}
                 year={year as number}
                 yours={isYourMatchup(m)}
                 extremes={extremes}
@@ -199,6 +202,7 @@ function ScoreboardCard({
   disabled,
   rank,
   owner,
+  logo,
   year,
   yours = false,
   extremes,
@@ -210,6 +214,8 @@ function ScoreboardCard({
   rank?: (teamId: number) => ReturnType<RankLookup>
   /** Each team's owner, for the Team Hub links. */
   owner: (teamId: number) => string | undefined
+  /** Each team's logo (see TeamLogo). */
+  logo: (teamId: number) => string | undefined
   year: number
   /** Your team plays in it: outlined. */
   yours?: boolean
@@ -246,6 +252,7 @@ function ScoreboardCard({
         : 'Final'
   const side = (teamId: number, teamName: string, ownerName: string, align: 'left' | 'right') => (
     <div className={`sb-team ${align}`}>
+      <TeamLogo src={logo(teamId)} name={teamName} size={36} className="sb-logo" />
       <div className="team-name">
         {align === 'left' && badge(teamId)} {name(teamId, teamName)} {align === 'right' && badge(teamId)}
       </div>

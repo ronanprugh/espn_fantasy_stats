@@ -165,6 +165,7 @@ def team_hub(
         "selected_year": selected_year,
         "selected_team_id": selected_td["team_id"],
         "selected_team_name": selected_td["team_name"],
+        "selected_logo_url": selected_td.get("logo_url", ""),
         "selected_finish": selected_td["final_standing"] or selected_td["standing"],
         "selected_avg_pf": selected_td["avg_points_for"],
         "seasons_played": len(seasons_by_year),

@@ -1116,6 +1116,11 @@ export interface components {
             avg_points_against: number;
             /** Avg Points For */
             avg_points_for: number;
+            /**
+             * Logo Url
+             * @default
+             */
+            logo_url: string;
             /** Losses */
             losses: number;
             /** Owner Id */
@@ -1141,6 +1146,11 @@ export interface components {
         };
         /** OwnerHistory */
         OwnerHistory: {
+            /**
+             * Current Logo Url
+             * @default
+             */
+            current_logo_url: string;
             /** Current Team Name */
             current_team_name: string;
             /** Owner Id */
@@ -1745,6 +1755,11 @@ export interface components {
             avg_points_for: number;
             /** Final Standing */
             final_standing: number;
+            /**
+             * Logo Url
+             * @default
+             */
+            logo_url: string;
             /** Losses */
             losses: number;
             /** Owners */
@@ -1801,6 +1816,11 @@ export interface components {
             selected_avg_pf: number;
             /** Selected Finish */
             selected_finish: number;
+            /**
+             * Selected Logo Url
+             * @default
+             */
+            selected_logo_url: string;
             /** Selected Team Id */
             selected_team_id: number;
             /** Selected Team Name */

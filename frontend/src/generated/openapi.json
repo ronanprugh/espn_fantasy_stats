@@ -981,6 +981,11 @@
             "title": "Avg Points For",
             "type": "number"
           },
+          "logo_url": {
+            "default": "",
+            "title": "Logo Url",
+            "type": "string"
+          },
           "losses": {
             "title": "Losses",
             "type": "integer"
@@ -1051,6 +1056,11 @@
       },
       "OwnerHistory": {
         "properties": {
+          "current_logo_url": {
+            "default": "",
+            "title": "Current Logo Url",
+            "type": "string"
+          },
           "current_team_name": {
             "title": "Current Team Name",
             "type": "string"
@@ -2785,6 +2795,11 @@
             "title": "Final Standing",
             "type": "integer"
           },
+          "logo_url": {
+            "default": "",
+            "title": "Logo Url",
+            "type": "string"
+          },
           "losses": {
             "title": "Losses",
             "type": "integer"
@@ -2954,6 +2969,11 @@
           "selected_finish": {
             "title": "Selected Finish",
             "type": "integer"
+          },
+          "selected_logo_url": {
+            "default": "",
+            "title": "Selected Logo Url",
+            "type": "string"
           },
           "selected_team_id": {
             "title": "Selected Team Id",

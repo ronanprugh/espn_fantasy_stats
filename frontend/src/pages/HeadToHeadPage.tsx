@@ -97,6 +97,10 @@ export function HeadToHeadPage() {
     }
   }, [leagueId, ownerA, ownerB])
 
+  // Each owner's latest logo, from the owner list (loaded once for the pickers).
+  const logoOf = (ownerId: string) =>
+    owners.length ? (owners.find((o) => o.owner_id === ownerId)?.current_logo_url ?? '') : undefined
+
   if (!selectedLeague) return <NoLeagueSelected />
 
 
@@ -157,7 +161,7 @@ export function HeadToHeadPage() {
           <TableSkeleton rows={8} cols={8} />
         ))}
 
-      {!loading && !ownerB && summary && summary.owner_id === ownerA && <Rivalries summary={summary} />}
+      {!loading && !ownerB && summary && summary.owner_id === ownerA && <Rivalries summary={summary} logo={logoOf} />}
 
       {!loading && data && data.total_matchups === 0 && (
         <p className="subtitle" style={{ marginTop: 24 }}>
@@ -167,7 +171,11 @@ export function HeadToHeadPage() {
 
       {!loading && data && data.total_matchups > 0 && (
         <>
-          {isMobile ? <H2HSummaryMobile data={data} pr={prStats} /> : <H2HSummary data={data} pr={prStats} />}
+          {isMobile ? (
+            <H2HSummaryMobile data={data} pr={prStats} logo={logoOf} />
+          ) : (
+            <H2HSummary data={data} pr={prStats} logo={logoOf} />
+          )}
           {look && <RankedRecord data={data} look={look} />}
           {isMobile ? (
             <H2HMatchupsMobile matchups={data.matchups} data={data} fromHere={fromHere} look={look} />
