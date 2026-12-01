@@ -5408,3 +5408,179 @@ button.cov:focus-visible, .pr-week-pill:focus-visible, .bump-legend-item:focus-v
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+/* Best Games (Standings, All-Time): a ranked list of cards, each a whole-card
+ * link to the box score with the team names lifted above its cover. */
+.best-games {
+  margin-top: 24px;
+}
+
+.best-games h3 {
+  margin: 0 0 4px;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.best-games .subtitle {
+  max-width: 72ch;
+}
+
+.bg-list {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
+  gap: 12px;
+}
+
+.bg-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: start;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 14px;
+}
+
+.bg-card.clickable {
+  transition: background 0.15s;
+}
+
+.bg-card.clickable:hover {
+  background: var(--surface2);
+}
+
+.bg-card .team-link {
+  position: relative;
+  z-index: 1;
+}
+
+.bg-rank {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  min-width: 1.5em;
+  padding-top: 1px;
+}
+
+.bg-body {
+  min-width: 0;
+}
+
+.bg-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.bg-side {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 0;
+}
+
+.bg-names {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.bg-team {
+  font-weight: 600;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bg-owner {
+  font-size: 12px;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bg-score {
+  font-family: var(--font-numeric);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+.bg-side.won .bg-team,
+.bg-side.won .bg-score {
+  color: var(--text-strong);
+  font-weight: 700;
+}
+
+.bg-stats {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.bg-excitement {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 64px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: var(--accent-tint);
+}
+
+.bg-excitement-value {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.bg-excitement-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+/* On a phone, give the team names the room: a smaller rank and score badge. */
+@media (max-width: 600px) {
+  .bg-card {
+    gap: 8px;
+    padding: 10px 12px;
+  }
+
+  .bg-rank {
+    min-width: 1em;
+  }
+
+  .bg-excitement {
+    min-width: 0;
+    padding: 4px 6px;
+  }
+
+  .bg-excitement-value {
+    font-size: 20px;
+  }
+
+  .bg-excitement-label {
+    font-size: 9px;
+    letter-spacing: 0;
+  }
+}

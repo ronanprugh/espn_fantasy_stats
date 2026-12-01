@@ -32,6 +32,8 @@ type Conforms<H, G> = [H] extends [DeepPartial<G>] ? ([Exclude<keyof H, keyof G>
 type Assert<T extends true> = T
 
 export type CheckAllSeasons = Assert<Conforms<api.AllSeasons, S['AllSeasons']>>
+export type CheckBestGame = Assert<Conforms<api.BestGame, S['BestGame']>>
+export type CheckBestGames = Assert<Conforms<api.BestGames, S['BestGames']>>
 export type CheckBoxPlayer = Assert<Conforms<api.BoxPlayer, S['BoxPlayer']>>
 export type CheckBoxScoreMatchup = Assert<Conforms<api.BoxScoreMatchup, S['BoxScoreMatchup']>>
 export type CheckBoxScoreTeam = Assert<Conforms<api.BoxScoreTeam, S['BoxScoreTeam']>>

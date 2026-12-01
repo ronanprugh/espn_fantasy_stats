@@ -373,6 +373,50 @@ export async function fetchCloseGames(leagueId: number, refresh = false): Promis
   return jsonFetch<CloseGames>(url)
 }
 
+/** One side of a best game. */
+export type BestGameSide = {
+  team_id: number
+  team_name: string
+  logo_url?: string
+  owner_id: string | null
+  owner_name: string
+  score: number
+}
+
+/** A played game with how exciting it was: high-scoring and close. */
+export type BestGame = {
+  year: number
+  week: number
+  is_playoff: boolean
+  round_label: RoundLabel
+  /** A tie has no winner; `winner` is then just the first team. */
+  is_tie: boolean
+  winner: BestGameSide
+  loser: BestGameSide
+  total: number
+  margin: number
+  losers_score: number
+  /** Percentile ranks (0–100) within the game's season. */
+  total_pct: number
+  close_pct: number
+  /** The geometric mean of total_pct and close_pct, 0–100. */
+  excitement: number
+}
+
+export type BestGames = {
+  league_id: number
+  limit: number
+  seasons: { year: number; games_played: number; games: BestGame[] }[]
+  /** Every season's games together; null when one season was asked for. */
+  all_time: BestGame[] | null
+}
+
+/** The most exciting games of each season and of all time, or of one `year`. */
+export async function fetchBestGames(leagueId: number, year?: number): Promise<BestGames> {
+  const q = year != null ? `?year=${year}` : ''
+  return jsonFetch<BestGames>(`/api/leagues/${leagueId}/best_games${q}`)
+}
+
 export type OwnerAggregate = {
   owner_id: string
   owner_name: string
