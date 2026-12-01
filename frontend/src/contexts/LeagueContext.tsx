@@ -89,6 +89,12 @@ export function LeagueProvider({ children }: { children: ReactNode }) {
   )
 }
 
+/** The selected league's ESPN id, or null with none (or outside a
+ * LeagueProvider, as in a component's own tests). */
+export function useSelectedLeagueId(): number | null {
+  return useContext(LeagueContext)?.selectedLeague?.espn_league_id ?? null
+}
+
 export function useLeague(): LeagueState {
   const ctx = useContext(LeagueContext)
   if (!ctx) throw new Error('useLeague must be used inside LeagueProvider')

@@ -1,4 +1,5 @@
 import { useState, type CSSProperties } from 'react'
+import { useSelectedLeagueId } from '../contexts/LeagueContext'
 import { logoSrc, monogram } from '../lib/teamLogo'
 
 // Logos that failed to load this visit, so a list of them doesn't flash a
@@ -24,7 +25,7 @@ export function TeamLogo({
   size?: number
   className?: string
 }) {
-  const url = logoSrc(src)
+  const url = logoSrc(src, useSelectedLeagueId())
   const [failed, setFailed] = useState<string | null>(null)
   const cls = `team-logo${className ? ` ${className}` : ''}`
   // The size as a custom property (see .team-logo), so a stylesheet rule can
