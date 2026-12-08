@@ -825,6 +825,54 @@
         "title": "LeagueInfo",
         "type": "object"
       },
+      "LeagueLineupsAggregate": {
+        "properties": {
+          "league_id": {
+            "title": "League Id",
+            "type": "integer"
+          },
+          "missing_weeks": {
+            "additionalProperties": {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            "default": {},
+            "title": "Missing Weeks",
+            "type": "object"
+          },
+          "owners": {
+            "items": {
+              "$ref": "#/components/schemas/LineupOwnerAggregate"
+            },
+            "title": "Owners",
+            "type": "array"
+          },
+          "worst_weeks": {
+            "items": {
+              "$ref": "#/components/schemas/LineupBlunder"
+            },
+            "title": "Worst Weeks",
+            "type": "array"
+          },
+          "years": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Years",
+            "type": "array"
+          }
+        },
+        "required": [
+          "league_id",
+          "years",
+          "owners",
+          "worst_weeks"
+        ],
+        "title": "LeagueLineupsAggregate",
+        "type": "object"
+      },
       "LeagueMoves": {
         "properties": {
           "league_id": {
@@ -1008,6 +1056,419 @@
           "trades"
         ],
         "title": "LeagueTrades",
+        "type": "object"
+      },
+      "LineupBlunder": {
+        "description": "One team-week, with whose it was: for the all-time list of the most\npoints left on the bench.",
+        "properties": {
+          "actual_points": {
+            "title": "Actual Points",
+            "type": "number"
+          },
+          "bench_points": {
+            "title": "Bench Points",
+            "type": "number"
+          },
+          "efficiency": {
+            "title": "Efficiency",
+            "type": "number"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "missed_points": {
+            "title": "Missed Points",
+            "type": "number"
+          },
+          "opponent_points": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opponent Points"
+          },
+          "opponent_team_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opponent Team Id"
+          },
+          "optimal_points": {
+            "title": "Optimal Points",
+            "type": "number"
+          },
+          "optimal_would_win": {
+            "title": "Optimal Would Win",
+            "type": "boolean"
+          },
+          "owner_id": {
+            "title": "Owner Id",
+            "type": "string"
+          },
+          "owner_name": {
+            "title": "Owner Name",
+            "type": "string"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result"
+          },
+          "should_have_sat": {
+            "items": {
+              "$ref": "#/components/schemas/LineupPlayer"
+            },
+            "title": "Should Have Sat",
+            "type": "array"
+          },
+          "should_have_started": {
+            "items": {
+              "$ref": "#/components/schemas/LineupPlayer"
+            },
+            "title": "Should Have Started",
+            "type": "array"
+          },
+          "team_id": {
+            "title": "Team Id",
+            "type": "integer"
+          },
+          "team_name": {
+            "title": "Team Name",
+            "type": "string"
+          },
+          "week": {
+            "title": "Week",
+            "type": "integer"
+          },
+          "year": {
+            "title": "Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "week",
+          "kind",
+          "team_id",
+          "actual_points",
+          "optimal_points",
+          "missed_points",
+          "efficiency",
+          "bench_points",
+          "should_have_started",
+          "should_have_sat",
+          "optimal_would_win",
+          "year",
+          "owner_id",
+          "owner_name",
+          "team_name"
+        ],
+        "title": "LineupBlunder",
+        "type": "object"
+      },
+      "LineupOwnerAggregate": {
+        "properties": {
+          "current_logo_url": {
+            "default": "",
+            "title": "Current Logo Url",
+            "type": "string"
+          },
+          "current_team_name": {
+            "title": "Current Team Name",
+            "type": "string"
+          },
+          "owner_id": {
+            "title": "Owner Id",
+            "type": "string"
+          },
+          "owner_name": {
+            "title": "Owner Name",
+            "type": "string"
+          },
+          "playoffs": {
+            "$ref": "#/components/schemas/LineupSummary"
+          },
+          "regular_season": {
+            "$ref": "#/components/schemas/LineupSummary"
+          },
+          "seasons_with_data": {
+            "title": "Seasons With Data",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "owner_id",
+          "owner_name",
+          "current_team_name",
+          "seasons_with_data",
+          "regular_season",
+          "playoffs"
+        ],
+        "title": "LineupOwnerAggregate",
+        "type": "object"
+      },
+      "LineupPlayer": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "optimal_slot": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Optimal Slot"
+          },
+          "player_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Player Id"
+          },
+          "points": {
+            "title": "Points",
+            "type": "number"
+          },
+          "position": {
+            "title": "Position",
+            "type": "string"
+          },
+          "slot": {
+            "title": "Slot",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "position",
+          "slot",
+          "points"
+        ],
+        "title": "LineupPlayer",
+        "type": "object"
+      },
+      "LineupSummary": {
+        "properties": {
+          "actual_points": {
+            "title": "Actual Points",
+            "type": "number"
+          },
+          "efficiency": {
+            "title": "Efficiency",
+            "type": "number"
+          },
+          "games": {
+            "title": "Games",
+            "type": "integer"
+          },
+          "losses_to_lineup": {
+            "title": "Losses To Lineup",
+            "type": "integer"
+          },
+          "missed_per_game": {
+            "title": "Missed Per Game",
+            "type": "number"
+          },
+          "missed_points": {
+            "title": "Missed Points",
+            "type": "number"
+          },
+          "optimal_points": {
+            "title": "Optimal Points",
+            "type": "number"
+          },
+          "perfect_weeks": {
+            "title": "Perfect Weeks",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "games",
+          "actual_points",
+          "optimal_points",
+          "missed_points",
+          "missed_per_game",
+          "efficiency",
+          "perfect_weeks",
+          "losses_to_lineup"
+        ],
+        "title": "LineupSummary",
+        "type": "object"
+      },
+      "LineupTeam": {
+        "properties": {
+          "logo_url": {
+            "default": "",
+            "title": "Logo Url",
+            "type": "string"
+          },
+          "owner_id": {
+            "title": "Owner Id",
+            "type": "string"
+          },
+          "owner_name": {
+            "title": "Owner Name",
+            "type": "string"
+          },
+          "playoffs": {
+            "$ref": "#/components/schemas/LineupSummary"
+          },
+          "regular_season": {
+            "$ref": "#/components/schemas/LineupSummary"
+          },
+          "team_id": {
+            "title": "Team Id",
+            "type": "integer"
+          },
+          "team_name": {
+            "title": "Team Name",
+            "type": "string"
+          },
+          "weeks": {
+            "items": {
+              "$ref": "#/components/schemas/LineupWeek"
+            },
+            "title": "Weeks",
+            "type": "array"
+          }
+        },
+        "required": [
+          "team_id",
+          "team_name",
+          "owner_id",
+          "owner_name",
+          "regular_season",
+          "playoffs",
+          "weeks"
+        ],
+        "title": "LineupTeam",
+        "type": "object"
+      },
+      "LineupWeek": {
+        "properties": {
+          "actual_points": {
+            "title": "Actual Points",
+            "type": "number"
+          },
+          "bench_points": {
+            "title": "Bench Points",
+            "type": "number"
+          },
+          "efficiency": {
+            "title": "Efficiency",
+            "type": "number"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "missed_points": {
+            "title": "Missed Points",
+            "type": "number"
+          },
+          "opponent_points": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opponent Points"
+          },
+          "opponent_team_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opponent Team Id"
+          },
+          "optimal_points": {
+            "title": "Optimal Points",
+            "type": "number"
+          },
+          "optimal_would_win": {
+            "title": "Optimal Would Win",
+            "type": "boolean"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result"
+          },
+          "should_have_sat": {
+            "items": {
+              "$ref": "#/components/schemas/LineupPlayer"
+            },
+            "title": "Should Have Sat",
+            "type": "array"
+          },
+          "should_have_started": {
+            "items": {
+              "$ref": "#/components/schemas/LineupPlayer"
+            },
+            "title": "Should Have Started",
+            "type": "array"
+          },
+          "team_id": {
+            "title": "Team Id",
+            "type": "integer"
+          },
+          "week": {
+            "title": "Week",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "week",
+          "kind",
+          "team_id",
+          "actual_points",
+          "optimal_points",
+          "missed_points",
+          "efficiency",
+          "bench_points",
+          "should_have_started",
+          "should_have_sat",
+          "optimal_would_win"
+        ],
+        "title": "LineupWeek",
         "type": "object"
       },
       "LoginRequest": {
@@ -2614,6 +3075,53 @@
           "records"
         ],
         "title": "SeasonCloseGames",
+        "type": "object"
+      },
+      "SeasonLineups": {
+        "properties": {
+          "league_id": {
+            "title": "League Id",
+            "type": "integer"
+          },
+          "missing_weeks": {
+            "default": [],
+            "items": {
+              "type": "integer"
+            },
+            "title": "Missing Weeks",
+            "type": "array"
+          },
+          "reg_season_count": {
+            "title": "Reg Season Count",
+            "type": "integer"
+          },
+          "slot_counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Slot Counts",
+            "type": "object"
+          },
+          "teams": {
+            "items": {
+              "$ref": "#/components/schemas/LineupTeam"
+            },
+            "title": "Teams",
+            "type": "array"
+          },
+          "year": {
+            "title": "Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "league_id",
+          "year",
+          "reg_season_count",
+          "slot_counts",
+          "teams"
+        ],
+        "title": "SeasonLineups",
         "type": "object"
       },
       "SeasonMoves": {
@@ -4456,6 +4964,56 @@
         "summary": "League Info"
       }
     },
+    "/api/leagues/{league_id}/lineups/aggregate": {
+      "get": {
+        "description": "Every owner's points against max PF summed across every season from\n2019 on, and the league's ten worst lineup weeks.",
+        "operationId": "lineups_aggregate_api_leagues__league_id__lineups_aggregate_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "league_id",
+            "required": true,
+            "schema": {
+              "title": "League Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "refresh",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Refresh",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeagueLineupsAggregate"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Lineups Aggregate"
+      }
+    },
     "/api/leagues/{league_id}/logo": {
       "get": {
         "description": "A team logo uploaded to ESPN, fetched with the league's cookies, which\na browser can't load from ESPN itself (see app/logos.py). `url` is the\nteam's `logo_url`; only ESPN's image server is asked.",
@@ -4959,6 +5517,65 @@
           }
         },
         "summary": "All Seasons"
+      }
+    },
+    "/api/leagues/{league_id}/seasons/{year}/lineups": {
+      "get": {
+        "description": "Each team's points against its max PF (the best lineup its roster\nallowed), week by week with the lineup calls that cost points, and in\ntotal for the regular season and the playoffs (2019 on).",
+        "operationId": "lineups_for_year_api_leagues__league_id__seasons__year__lineups_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "year",
+            "required": true,
+            "schema": {
+              "title": "Year",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "league_id",
+            "required": true,
+            "schema": {
+              "title": "League Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "refresh",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Refresh",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SeasonLineups"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Lineups For Year"
       }
     },
     "/api/leagues/{league_id}/seasons/{year}/playoffs": {

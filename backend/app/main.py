@@ -9,6 +9,7 @@ Everything lives under `/api`. Endpoints are grouped by area in `app/routes/`:
                   box scores, playoffs, positional stats, owner history...
 - transactions    transactions and trades
 - teams           Team Hub, head to head
+- lineups         lineup management: points against max PF
 - power_rankings  power rankings
 
 `league_id` in `/api/leagues/{league_id}/...` is the ESPN league id;
@@ -37,7 +38,7 @@ from .deps import LeagueContext, get_user_league  # noqa: F401  (re-exported for
 from .errors import ESPN_FAILURES, espn_failure, log  # noqa: F401  (re-exported)
 from .espn_client import ESPNUnavailable, WeekNotPlayedError  # noqa: F401  (re-exported)
 from .reporting import init_error_reporting
-from .routes import auth, leagues, power_rankings, seasons, teams, transactions
+from .routes import auth, leagues, lineups, power_rankings, seasons, teams, transactions
 
 logging.basicConfig(
     level=os.environ.get("LOG_LEVEL", "INFO").upper(),
@@ -86,5 +87,5 @@ def health():
 
 
 # In the order the endpoints were declared before the split.
-for module in (auth, leagues, seasons, transactions, teams, power_rankings):
+for module in (auth, leagues, seasons, transactions, teams, power_rankings, lineups):
     app.include_router(module.router)

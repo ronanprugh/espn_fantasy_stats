@@ -5584,3 +5584,150 @@ button.cov:focus-visible, .pr-week-pill:focus-visible, .bump-legend-item:focus-v
     letter-spacing: 0;
   }
 }
+
+/* ------------------------------------------------------------------ *
+ * Lineups (pages/LineupsPage.tsx, Team Hub's Lineups tab): points
+ * against max PF.
+ * ------------------------------------------------------------------ */
+.lineups-team {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lineups-of {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.eff {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.eff-bar {
+  display: inline-block;
+  width: 48px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--bg-subtle);
+  overflow: hidden;
+}
+
+.eff-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--text-muted);
+}
+
+.eff-good .eff-bar > span { background: var(--success); }
+.eff-bad .eff-bar > span { background: var(--danger); }
+.eff-ok .eff-bar > span { background: var(--accent); }
+
+.lineup-calls {
+  display: grid;
+  gap: 2px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.lineup-call {
+  display: flex;
+  gap: 6px;
+  color: var(--text-secondary);
+}
+
+.lineup-call-sign {
+  flex: 0 0 auto;
+  width: 10px;
+  font-weight: 700;
+}
+
+.lineup-call.start .lineup-call-sign { color: var(--success); }
+.lineup-call.sit .lineup-call-sign { color: var(--danger); }
+
+.lineup-perfect {
+  font-size: 12px;
+  color: var(--success);
+  font-weight: 600;
+}
+
+.lineups-flip {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--danger);
+  white-space: nowrap;
+}
+
+.lineups-weeks td {
+  vertical-align: top;
+}
+
+.lineups-worst {
+  margin-top: 28px;
+}
+
+.lineups-worst-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.lineups-worst-list > li {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-card);
+}
+
+.lineups-worst-list > li.your-team {
+  border-left: 3px solid var(--accent);
+}
+
+.lineups-worst-list > li > :first-child {
+  display: block;
+  padding: 10px 14px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.lineups-worst-link:hover {
+  background: var(--accent-tint);
+}
+
+.lineups-worst-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin-bottom: 4px;
+}
+
+.lineups-worst-missed {
+  font-family: var(--font-numeric);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--danger);
+  min-width: 56px;
+}
+
+/* On a phone the calls would wrap a word to a line and stretch every row;
+ * the table scrolls sideways instead, as the other tables do. */
+.lineups-weeks .lineup-calls {
+  min-width: 280px;
+}
+
+.lineups-weeks td:nth-child(2) {
+  min-width: 140px;
+}
+
+.lineups-weeks td:nth-child(3) {
+  white-space: nowrap;
+}

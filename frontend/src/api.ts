@@ -914,6 +914,122 @@ export async function fetchPositionalStatsAggregate(
   return jsonFetch<LeaguePositionalAggregate>(url)
 }
 
+/** A player in a lineup call: started but shouldn't have been, or benched
+ * but belonged in the best lineup. */
+export type LineupPlayer = {
+  player_id?: number | null
+  name: string
+  position: string
+  /** The slot he was in that week (BE for the bench). */
+  slot: string
+  points: number
+  /** For a bench player who belonged in the best lineup: the slot he'd have filled. */
+  optimal_slot?: string | null
+}
+
+export type LineupWeekKind = 'regular' | 'playoff' | 'consolation'
+
+/** One team's week: points scored against max PF, the most its roster
+ * (bench included, IR not) could have scored. */
+export type LineupWeek = {
+  week: number
+  kind: LineupWeekKind
+  team_id: number
+  actual_points: number
+  optimal_points: number
+  missed_points: number
+  /** actual / optimal, 0–1. */
+  efficiency: number
+  bench_points: number
+  should_have_started: LineupPlayer[]
+  should_have_sat: LineupPlayer[]
+  opponent_team_id?: number | null
+  opponent_points?: number | null
+  result?: 'W' | 'L' | 'T' | null
+  /** Lost or tied, but the best lineup would have won. */
+  optimal_would_win: boolean
+}
+
+export type LineupSummary = {
+  games: number
+  actual_points: number
+  optimal_points: number
+  missed_points: number
+  missed_per_game: number
+  efficiency: number
+  /** Weeks the best lineup was the one set. */
+  perfect_weeks: number
+  /** Games lost or tied that the best lineup would have won. */
+  losses_to_lineup: number
+}
+
+export type LineupTeam = {
+  team_id: number
+  team_name: string
+  logo_url?: string
+  owner_id: string
+  owner_name: string
+  regular_season: LineupSummary
+  playoffs: LineupSummary
+  weeks: LineupWeek[]
+}
+
+export type SeasonLineups = {
+  league_id: number
+  year: number
+  reg_season_count: number
+  /** The league's starting slots and how many of each. */
+  slot_counts: Record<string, number>
+  teams: LineupTeam[]
+  missing_weeks?: number[]
+}
+
+export type LineupOwnerAggregate = {
+  owner_id: string
+  owner_name: string
+  current_team_name: string
+  current_logo_url?: string
+  seasons_with_data: number
+  regular_season: LineupSummary
+  playoffs: LineupSummary
+}
+
+export type LineupBlunder = LineupWeek & {
+  year: number
+  owner_id: string
+  owner_name: string
+  team_name: string
+}
+
+export type LeagueLineupsAggregate = {
+  league_id: number
+  years: number[]
+  owners: LineupOwnerAggregate[]
+  /** The most points left on the bench in a week, most first. */
+  worst_weeks: LineupBlunder[]
+  /** Season → weeks ESPN wouldn't serve (JSON keys are strings). */
+  missing_weeks?: Record<string, number[]>
+}
+
+export async function fetchLineupsForYear(
+  leagueId: number,
+  year: number,
+  refresh = false,
+): Promise<SeasonLineups> {
+  return jsonFetch<SeasonLineups>(
+    `/api/leagues/${leagueId}/seasons/${year}/lineups${refresh ? '?refresh=true' : ''}`,
+  )
+}
+
+export async function fetchLineupsAggregate(
+  leagueId: number,
+  refresh = false,
+): Promise<LeagueLineupsAggregate> {
+  return jsonFetch<LeagueLineupsAggregate>(
+    `/api/leagues/${leagueId}/lineups/aggregate${refresh ? '?refresh=true' : ''}`,
+  )
+}
+
 // --------------------------------------------------------------------- //
 // Power rankings
 // --------------------------------------------------------------------- //

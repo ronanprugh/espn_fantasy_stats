@@ -323,6 +323,102 @@ class LeaguePositionalAggregate(BaseModel):
     missing_weeks: Dict[int, List[int]] = {}
 
 
+class LineupPlayer(BaseModel):
+    player_id: int | None = None
+    name: str
+    position: str
+    # The slot he was in that week (BE for the bench).
+    slot: str
+    points: float
+    # For a bench player who belonged in the best lineup: the slot he'd have filled.
+    optimal_slot: str | None = None
+
+
+class LineupWeek(BaseModel):
+    week: int
+    # "regular", "playoff" (championship bracket) or "consolation".
+    kind: str
+    team_id: int
+    actual_points: float
+    # Max PF: the most the roster (bench included, IR not) could have scored.
+    optimal_points: float
+    missed_points: float
+    # actual_points / optimal_points, 0-1.
+    efficiency: float
+    bench_points: float
+    should_have_started: List[LineupPlayer]
+    should_have_sat: List[LineupPlayer]
+    opponent_team_id: int | None = None
+    opponent_points: float | None = None
+    result: str | None = None  # W, L or T
+    # Lost or tied, but the best lineup would have won.
+    optimal_would_win: bool
+
+
+class LineupSummary(BaseModel):
+    games: int
+    actual_points: float
+    optimal_points: float
+    missed_points: float
+    missed_per_game: float
+    efficiency: float
+    # Weeks the best lineup was the one set.
+    perfect_weeks: int
+    # Games lost (or tied) that the best lineup would have won.
+    losses_to_lineup: int
+
+
+class LineupTeam(BaseModel):
+    team_id: int
+    team_name: str
+    logo_url: str = ""
+    owner_id: str
+    owner_name: str
+    regular_season: LineupSummary
+    playoffs: LineupSummary
+    weeks: List[LineupWeek]
+
+
+class SeasonLineups(BaseModel):
+    league_id: int
+    year: int
+    reg_season_count: int
+    # The league's starting slots and how many of each.
+    slot_counts: Dict[str, int]
+    # Most efficient first (regular season).
+    teams: List[LineupTeam]
+    missing_weeks: List[int] = []
+
+
+class LineupOwnerAggregate(BaseModel):
+    owner_id: str
+    owner_name: str
+    current_team_name: str
+    current_logo_url: str = ""
+    seasons_with_data: int
+    regular_season: LineupSummary
+    playoffs: LineupSummary
+
+
+class LineupBlunder(LineupWeek):
+    """One team-week, with whose it was: for the all-time list of the most
+    points left on the bench."""
+    year: int
+    owner_id: str
+    owner_name: str
+    team_name: str
+
+
+class LeagueLineupsAggregate(BaseModel):
+    league_id: int
+    years: List[int]
+    # Most efficient first (regular season).
+    owners: List[LineupOwnerAggregate]
+    # The most points left on the bench in a week, most first.
+    worst_weeks: List[LineupBlunder]
+    missing_weeks: Dict[int, List[int]] = {}
+
+
 class TeamHub(BaseModel):
     owner_id: str
     owner_name: str
