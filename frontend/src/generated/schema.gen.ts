@@ -285,6 +285,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/leagues/{league_id}/lineups/aggregate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Lineups Aggregate
+         * @description Every owner's points against max PF summed across every season from
+         *     2019 on, and the league's ten worst lineup weeks.
+         */
+        get: operations["lineups_aggregate_api_leagues__league_id__lineups_aggregate_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/leagues/{league_id}/logo": {
         parameters: {
             query?: never;
@@ -475,6 +496,28 @@ export interface paths {
          *     comparable to a standard one.
          */
         get: operations["all_seasons_api_leagues__league_id__seasons_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/leagues/{league_id}/seasons/{year}/lineups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Lineups For Year
+         * @description Each team's points against its max PF (the best lineup its roster
+         *     allowed), week by week with the lineup calls that cost points, and in
+         *     total for the regular season and the playoffs (2019 on).
+         */
+        get: operations["lineups_for_year_api_leagues__league_id__seasons__year__lineups_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1094,6 +1137,24 @@ export interface components {
             /** Years */
             years: number[];
         };
+        /** LeagueLineupsAggregate */
+        LeagueLineupsAggregate: {
+            /** League Id */
+            league_id: number;
+            /**
+             * Missing Weeks
+             * @default {}
+             */
+            missing_weeks: {
+                [key: string]: number[];
+            };
+            /** Owners */
+            owners: components["schemas"]["LineupOwnerAggregate"][];
+            /** Worst Weeks */
+            worst_weeks: components["schemas"]["LineupBlunder"][];
+            /** Years */
+            years: number[];
+        };
         /** LeagueMoves */
         LeagueMoves: {
             /** League Id */
@@ -1164,6 +1225,152 @@ export interface components {
             unavailable_years: number[];
             /** Years */
             years: number[];
+        };
+        /**
+         * LineupBlunder
+         * @description One team-week, with whose it was: for the all-time list of the most
+         *     points left on the bench.
+         */
+        LineupBlunder: {
+            /** Actual Points */
+            actual_points: number;
+            /** Bench Points */
+            bench_points: number;
+            /** Efficiency */
+            efficiency: number;
+            /** Kind */
+            kind: string;
+            /** Missed Points */
+            missed_points: number;
+            /** Opponent Points */
+            opponent_points?: number | null;
+            /** Opponent Team Id */
+            opponent_team_id?: number | null;
+            /** Optimal Points */
+            optimal_points: number;
+            /** Optimal Would Win */
+            optimal_would_win: boolean;
+            /** Owner Id */
+            owner_id: string;
+            /** Owner Name */
+            owner_name: string;
+            /** Result */
+            result?: string | null;
+            /** Should Have Sat */
+            should_have_sat: components["schemas"]["LineupPlayer"][];
+            /** Should Have Started */
+            should_have_started: components["schemas"]["LineupPlayer"][];
+            /** Team Id */
+            team_id: number;
+            /** Team Name */
+            team_name: string;
+            /** Week */
+            week: number;
+            /** Year */
+            year: number;
+        };
+        /** LineupOwnerAggregate */
+        LineupOwnerAggregate: {
+            /**
+             * Current Logo Url
+             * @default
+             */
+            current_logo_url: string;
+            /** Current Team Name */
+            current_team_name: string;
+            /** Owner Id */
+            owner_id: string;
+            /** Owner Name */
+            owner_name: string;
+            playoffs: components["schemas"]["LineupSummary"];
+            regular_season: components["schemas"]["LineupSummary"];
+            /** Seasons With Data */
+            seasons_with_data: number;
+        };
+        /** LineupPlayer */
+        LineupPlayer: {
+            /** Name */
+            name: string;
+            /** Optimal Slot */
+            optimal_slot?: string | null;
+            /** Player Id */
+            player_id?: number | null;
+            /** Points */
+            points: number;
+            /** Position */
+            position: string;
+            /** Slot */
+            slot: string;
+        };
+        /** LineupSummary */
+        LineupSummary: {
+            /** Actual Points */
+            actual_points: number;
+            /** Efficiency */
+            efficiency: number;
+            /** Games */
+            games: number;
+            /** Losses To Lineup */
+            losses_to_lineup: number;
+            /** Missed Per Game */
+            missed_per_game: number;
+            /** Missed Points */
+            missed_points: number;
+            /** Optimal Points */
+            optimal_points: number;
+            /** Perfect Weeks */
+            perfect_weeks: number;
+        };
+        /** LineupTeam */
+        LineupTeam: {
+            /**
+             * Logo Url
+             * @default
+             */
+            logo_url: string;
+            /** Owner Id */
+            owner_id: string;
+            /** Owner Name */
+            owner_name: string;
+            playoffs: components["schemas"]["LineupSummary"];
+            regular_season: components["schemas"]["LineupSummary"];
+            /** Team Id */
+            team_id: number;
+            /** Team Name */
+            team_name: string;
+            /** Weeks */
+            weeks: components["schemas"]["LineupWeek"][];
+        };
+        /** LineupWeek */
+        LineupWeek: {
+            /** Actual Points */
+            actual_points: number;
+            /** Bench Points */
+            bench_points: number;
+            /** Efficiency */
+            efficiency: number;
+            /** Kind */
+            kind: string;
+            /** Missed Points */
+            missed_points: number;
+            /** Opponent Points */
+            opponent_points?: number | null;
+            /** Opponent Team Id */
+            opponent_team_id?: number | null;
+            /** Optimal Points */
+            optimal_points: number;
+            /** Optimal Would Win */
+            optimal_would_win: boolean;
+            /** Result */
+            result?: string | null;
+            /** Should Have Sat */
+            should_have_sat: components["schemas"]["LineupPlayer"][];
+            /** Should Have Started */
+            should_have_started: components["schemas"]["LineupPlayer"][];
+            /** Team Id */
+            team_id: number;
+            /** Week */
+            week: number;
         };
         /** LoginRequest */
         LoginRequest: {
@@ -1722,6 +1929,26 @@ export interface components {
         SeasonCloseGames: {
             /** Records */
             records: components["schemas"]["CloseGameRecord"][];
+            /** Year */
+            year: number;
+        };
+        /** SeasonLineups */
+        SeasonLineups: {
+            /** League Id */
+            league_id: number;
+            /**
+             * Missing Weeks
+             * @default []
+             */
+            missing_weeks: number[];
+            /** Reg Season Count */
+            reg_season_count: number;
+            /** Slot Counts */
+            slot_counts: {
+                [key: string]: number;
+            };
+            /** Teams */
+            teams: components["schemas"]["LineupTeam"][];
             /** Year */
             year: number;
         };
@@ -2567,6 +2794,39 @@ export interface operations {
             };
         };
     };
+    lineups_aggregate_api_leagues__league_id__lineups_aggregate_get: {
+        parameters: {
+            query?: {
+                refresh?: boolean;
+            };
+            header?: never;
+            path: {
+                league_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueLineupsAggregate"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     team_logo_api_leagues__league_id__logo_get: {
         parameters: {
             query: {
@@ -2884,6 +3144,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AllSeasons"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    lineups_for_year_api_leagues__league_id__seasons__year__lineups_get: {
+        parameters: {
+            query?: {
+                refresh?: boolean;
+            };
+            header?: never;
+            path: {
+                year: number;
+                league_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeasonLineups"];
                 };
             };
             /** @description Validation Error */

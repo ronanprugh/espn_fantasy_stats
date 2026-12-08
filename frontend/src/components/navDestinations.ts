@@ -76,6 +76,7 @@ export const NAV_DESTINATIONS: readonly NavDestination[] = [
     tab: { label: 'H2H', icon: 'h2h', ariaLabel: 'H2H, Head to Head' },
   },
   { path: '/compare', label: 'Trends', group: 'Teams' },
+  { path: '/lineups', label: 'Lineups', group: 'Teams' },
   { path: '/all_time', label: 'All-Time', group: 'History' },
   { path: '/playoffs', label: 'Playoffs', group: 'History' },
   { path: '/positional', label: 'Positional Stats', group: 'History' },

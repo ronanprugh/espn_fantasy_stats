@@ -3,7 +3,7 @@
  * parameters each page reads.
  */
 
-export type TeamHubTab = 'summary' | 'roster' | 'schedule' | 'power'
+export type TeamHubTab = 'summary' | 'roster' | 'schedule' | 'lineups' | 'power'
 
 /** A team's Team Hub, on a season when the context is a single season. */
 export function teamHubHref(ownerId: string, opts: { year?: number | null; tab?: TeamHubTab } = {}): string {

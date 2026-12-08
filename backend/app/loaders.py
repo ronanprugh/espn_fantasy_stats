@@ -2,7 +2,7 @@
 fresh enough (`_fresh_since`), otherwise fetch from ESPN through
 `espn_client`, serialise, store and return. Also the loaders behind
 transactions and trades (the activity feed, its transactions-view
-fallback, stored trade results) and positional stats.
+fallback, stored trade results), positional stats and lineups.
 
 Routes call these as `loaders.<name>`, so a test patches one place.
 """
@@ -14,7 +14,7 @@ import json
 import requests
 from sqlalchemy.orm import Session
 
-from . import cache, trade_store
+from . import cache, lineups, trade_store
 from .deps import LeagueContext
 from .errors import espn_failure
 from .espn_client import (
@@ -503,6 +503,101 @@ def _compute_positional_stats_for_year(
         "missing_weeks": missing_weeks,
     }
     cache.put(league_id, year, cache.POSITIONAL_STATS, payload)
+    return payload
+
+
+def _completed_weeks(league, teams_payload: dict, year: int) -> int:
+    """How many weeks of the season to count: all of them once it's over,
+    only the completed ones while it's being played (the week in progress
+    would count partial points as a full game)."""
+    total_weeks = max((len(t.outcomes) for t in league.teams), default=0)
+    if is_live_season(year):
+        played = max(
+            (t["wins"] + t["losses"] + t["ties"] for t in teams_payload["teams"]), default=0
+        )
+        total_weeks = min(total_weeks, played)
+    return total_weeks
+
+
+def _compute_lineups_for_year(
+    league_id: int, year: int, espn_s2: str | None, swid: str | None, refresh: bool = False
+) -> dict:
+    """Each team's points against its max PF, week by week and in total
+    (app/lineups.py), for one season. Requires year >= 2019.
+
+    Weeks are "regular", "playoff" (a championship-bracket game, as in
+    positional stats) or "consolation"; the totals are kept for the regular
+    season and the playoffs, consolation games in neither. Cached like
+    positional stats: a season built without a week ESPN wouldn't serve is
+    rebuilt after the next refresh point.
+    """
+    if year < 2019:
+        raise ValueError("Lineups require 2019 or later")
+
+    if not refresh:
+        cached = cache.get(league_id, year, cache.LINEUPS, fresh_since=_fresh_since(year))
+        if cached and cached.get("missing_weeks"):
+            cached = cache.get(league_id, year, cache.LINEUPS, fresh_since=last_refresh_point())
+        if cached:
+            return cached
+
+    teams_payload = _get_season_teams(league_id, year, espn_s2, swid, refresh)
+    matchups = _get_season_matchups(league_id, year, espn_s2, swid, refresh)
+    league = get_league(league_id, year, espn_s2=espn_s2, swid=swid)
+    reg_season_count = league.settings.reg_season_count
+    slot_counts = {
+        str(k): int(v or 0)
+        for k, v in (getattr(league.settings, "position_slot_counts", None) or {}).items()
+    }
+    total_weeks = _completed_weeks(league, teams_payload, year)
+
+    championship_by_week: dict[int, set[int]] = {}
+    for m in matchups:
+        if m.get("round_label") in {"playoff", "semifinal", "championship"}:
+            championship_by_week.setdefault(m["week"], set()).update({m["team_a_id"], m["team_b_id"]})
+
+    weeks_by_team: dict[int, list[dict]] = {}
+    missing_weeks: list[int] = []
+    for week in range(1, total_weeks + 1):
+        try:
+            bs = _get_season_box_scores(league_id, year, week, espn_s2, swid, refresh)
+        except Exception:
+            missing_weeks.append(week)
+            continue
+        for row in lineups.week_rows(bs, slot_counts):
+            if week <= reg_season_count:
+                kind = "regular"
+            elif row["team_id"] in championship_by_week.get(week, set()):
+                kind = "playoff"
+            else:
+                kind = "consolation"
+            weeks_by_team.setdefault(row["team_id"], []).append({"week": week, "kind": kind, **row})
+
+    teams = []
+    for team in teams_payload["teams"]:
+        owner = team["owners"][0] if team["owners"] else {}
+        weeks = weeks_by_team.get(team["team_id"], [])
+        teams.append({
+            "team_id": team["team_id"],
+            "team_name": team["team_name"],
+            "logo_url": team.get("logo_url", ""),
+            "owner_id": owner.get("id", ""),
+            "owner_name": f"{owner.get('first_name', '')} {owner.get('last_name', '')}".strip() or "—",
+            "regular_season": lineups.summarize([w for w in weeks if w["kind"] == "regular"]),
+            "playoffs": lineups.summarize([w for w in weeks if w["kind"] == "playoff"]),
+            "weeks": weeks,
+        })
+    teams.sort(key=lambda t: t["regular_season"]["efficiency"], reverse=True)
+
+    payload = {
+        "league_id": league_id,
+        "year": year,
+        "reg_season_count": reg_season_count,
+        "slot_counts": {k: v for k, v in slot_counts.items() if v and k not in lineups.NON_STARTING},
+        "teams": teams,
+        "missing_weeks": missing_weeks,
+    }
+    cache.put(league_id, year, cache.LINEUPS, payload)
     return payload
 
 

@@ -31,6 +31,7 @@ PLAYOFFS = "playoffs_v1"
 # v4: rebuilt from box scores fetched again under box_scores_v2.
 POSITIONAL_STATS = "positional_stats_v4"
 ACTIVITY = "activity_v4"
+LINEUPS = "lineups_v1"
 # v2: carries `complete`; every week is fetched again once, replacing copies
 # saved mid-game or under a week ESPN hadn't reached (loaders._get_season_box_scores).
 _BOX_SCORES = "box_scores_v2"
@@ -41,7 +42,7 @@ def box_scores_key(week: int) -> str:
     return f"{_BOX_SCORES}_w{week}"
 
 
-CURRENT_KEYS = frozenset({TEAMS, MATCHUPS, SCOREBOARD, PLAYOFFS, POSITIONAL_STATS, ACTIVITY})
+CURRENT_KEYS = frozenset({TEAMS, MATCHUPS, SCOREBOARD, PLAYOFFS, POSITIONAL_STATS, ACTIVITY, LINEUPS})
 _CURRENT_PATTERN = re.compile(rf"^{_BOX_SCORES}_w\d+$")
 
 

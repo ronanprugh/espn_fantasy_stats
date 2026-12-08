@@ -37,6 +37,7 @@ const ComparePage = lazyPage(() => import('./pages/ComparePage'), 'ComparePage')
 const HeadToHeadPage = lazyPage(() => import('./pages/HeadToHeadPage'), 'HeadToHeadPage')
 const LeaguesPage = lazyPage(() => import('./pages/LeaguesPage'), 'LeaguesPage')
 const PlayoffsPage = lazyPage(() => import('./pages/PlayoffsPage'), 'PlayoffsPage')
+const LineupsPage = lazyPage(() => import('./pages/LineupsPage'), 'LineupsPage')
 const PositionalStatsPage = lazyPage(() => import('./pages/PositionalStatsPage'), 'PositionalStatsPage')
 const TransactionsPage = lazyPage(() => import('./pages/TransactionsPage'), 'TransactionsPage')
 const PowerRankingsPage = lazyPage(() => import('./pages/PowerRankingsPage'), 'PowerRankingsPage')
@@ -66,6 +67,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
               <Route path="team_hub" element={<TeamHubPage />} />
               <Route path="scoreboard" element={<ScoreboardPage />} />
               <Route path="positional" element={<PositionalStatsPage />} />
+              <Route path="lineups" element={<LineupsPage />} />
               <Route path="transactions" element={<TransactionsPage />} />
               <Route path="trades" element={<TradesRedirect />} />
               <Route path="power_rankings" element={<PowerRankingsPage />} />

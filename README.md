@@ -29,10 +29,15 @@ What's in it:
 - **Playoff History**: SVG bracket reconstruction with championship and consolation paths. Click any match
   for its box score.
 - **Team Hub**: one owner's summary (record, standing, trophies, career records), roster, schedule,
-  transactions and power rankings.
+  lineups, transactions and power rankings.
 - **Trends**: a year-over-year line chart of any stat for the owners you pick, against the league average.
 - **Head to Head**: one owner's record against everyone, or every meeting between two owners.
 - **Positional Stats**: points each team scored from each lineup position, by season or all-time (2019+).
+- **Lineups**: how well each team set its lineup: points scored against max PF, the most the best lineup its
+  roster allowed would have scored (bench included, IR not), by season or all-time, regular season or playoffs
+  (2019+). Efficiency, points left on the bench, perfect weeks, games the best lineup would have won, and the
+  league's worst lineup weeks. Team Hub's Lineups tab has a team's week by week, with who should have started
+  and who should have sat.
 - **Transactions**: trades (decided by WAR, wins above replacement), waiver claims, free-agent pickups
   and drops, by season or all-time, with records (2019+). Pick a team to see only its moves: its trades
   from its side, its record, best and worst trade, and who it traded with; or its roster at the start of a

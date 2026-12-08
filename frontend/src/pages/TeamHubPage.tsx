@@ -1,7 +1,7 @@
 /**
  * Team Hub: one owner's page (`?team=<owner id>`). Summary (record, standing,
  * trophies and career records), the roster, the season's schedule, its
- * transactions (rosters start to end, trades, pickups and drops) and, when the
+ * lineups (points against max PF, week by week), its transactions (rosters start to end, trades, pickups and drops) and, when the
  * league has them, power rankings. `?year=` picks the season, `?tab=` the tab.
  */
 import { useEffect, useState, type ReactNode } from 'react'
@@ -32,12 +32,13 @@ import { ownerSeasonStats, ownerStats } from '../lib/powerRankings'
 import { HubSkeleton } from './teamHub/HubSkeleton'
 import { RosterTable } from './teamHub/RosterTab'
 import { ScheduleTable } from './teamHub/ScheduleTab'
+import { FIRST_LINEUP_YEAR, LineupsTab } from './teamHub/LineupsTab'
 import { TeamSeasonTransactions } from './transactions/TeamSeason'
 import { FIRST_TRADE_YEAR } from '../lib/trades'
 import { StatCard, TrophyCabinet, RecordsSection, LastMatchupCard } from './teamHub/SummaryTab'
 
-type HubTab = 'summary' | 'roster' | 'schedule' | 'transactions' | 'power'
-const HUB_TABS: HubTab[] = ['summary', 'roster', 'schedule', 'transactions', 'power']
+type HubTab = 'summary' | 'roster' | 'schedule' | 'lineups' | 'transactions' | 'power'
+const HUB_TABS: HubTab[] = ['summary', 'roster', 'schedule', 'lineups', 'transactions', 'power']
 
 export function TeamHubPage() {
   const { selectedLeague } = useLeague()
@@ -249,6 +250,13 @@ export function TeamHubPage() {
               Schedule
             </button>
             <button
+              className={tab === 'lineups' ? 'active' : ''}
+              aria-pressed={tab === 'lineups'}
+              onClick={() => setTab('lineups')}
+            >
+              Lineups
+            </button>
+            <button
               className={tab === 'transactions' ? 'active' : ''}
               aria-pressed={tab === 'transactions'}
               onClick={() => setTab('transactions')}
@@ -352,6 +360,19 @@ export function TeamHubPage() {
                 year={hub.selected_year}
                 ownerId={hub.owner_id}
                 teamId={hub.selected_team_id}
+              />
+            ))}
+
+          {tab === 'lineups' &&
+            (hub.selected_year < FIRST_LINEUP_YEAR ? (
+              <p className="subtitle">Lineups need box scores, which ESPN keeps from {FIRST_LINEUP_YEAR} on.</p>
+            ) : (
+              <LineupsTab
+                leagueId={selectedLeague.espn_league_id}
+                year={hub.selected_year}
+                teamId={hub.selected_team_id}
+                opponent={opponent}
+                fromHere={fromHere}
               />
             ))}
 
