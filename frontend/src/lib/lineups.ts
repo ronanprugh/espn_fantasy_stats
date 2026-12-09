@@ -52,6 +52,56 @@ export function worstWeeks(season: SeasonLineups, phase: LineupPhase, limit = 10
     .slice(0, limit)
 }
 
+/** What a clickable count on the Lineups table lists: the games set
+ * perfectly, or the games lost (or tied) that the best lineup would have won. */
+export type LineupGameFilter = 'perfect' | 'losses'
+
+/** A week whose best lineup was the one set (the same test as the backend's
+ * perfect_weeks: nothing left on the bench, to the hundredth). */
+export function isPerfect(w: Pick<LineupWeek, 'missed_points'>): boolean {
+  return w.missed_points < 0.005
+}
+
+export function matchesFilter(w: LineupWeek, filter: LineupGameFilter): boolean {
+  return filter === 'perfect' ? isPerfect(w) : w.optimal_would_win
+}
+
+/** A team's week with what a list of games needs: its season and the
+ * opponent's name. */
+export type OwnerGame = LineupWeek & { year: number; teamId: number; opponentName: string }
+
+/**
+ * One owner's games of a phase that pass `filter`, across `seasons` (one
+ * season, or every season for All Time), oldest first. The counts on the
+ * Lineups table are of these games.
+ */
+export function ownerGames(
+  seasons: readonly SeasonLineups[],
+  ownerId: string,
+  phase: LineupPhase,
+  filter: LineupGameFilter,
+): OwnerGame[] {
+  const kind = phase === 'playoffs' ? 'playoff' : 'regular'
+  return [...seasons]
+    .sort((a, b) => a.year - b.year)
+    .flatMap((season) => {
+      const names = new Map(season.teams.map((t) => [t.team_id, t.team_name]))
+      return season.teams
+        .filter((t) => t.owner_id === ownerId)
+        .flatMap((t) =>
+          t.weeks
+            .filter((w) => w.kind === kind && matchesFilter(w, filter))
+            .map((w) => ({
+              ...w,
+              year: season.year,
+              teamId: t.team_id,
+              opponentName: names.get(w.opponent_team_id ?? -1) ?? '—',
+            })),
+        )
+    })
+    .sort((a, b) => a.year - b.year || a.week - b.week)
+}
+
 /** Efficiency as a colour class: green at 95%+, red under 85%. */
 export function efficiencyTone(efficiency: number): 'good' | 'ok' | 'bad' {
   if (efficiency >= 0.95) return 'good'

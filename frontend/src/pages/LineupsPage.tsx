@@ -5,9 +5,12 @@
  * start then). Below the table, the worst lineup weeks: the most points left
  * on the bench. `?year=` (or `all`) and `?phase=playoffs`.
  *
+ * A team's Perfect and Lineup Ls counts open the games they count, under its
+ * row (`?games=perfect|losses&owner=<owner id>`), each with its box score.
+ *
  * A team's week by week is on its Team Hub, Lineups tab.
  */
-import { useEffect, useMemo, useState } from 'react'
+import { Fragment, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   fetchLineupsAggregate,
@@ -30,7 +33,14 @@ import { useLeagueYears } from '../hooks/useLeagueYears'
 import { useUrlState } from '../hooks/useUrlState'
 import { isYours, useYourTeam } from '../hooks/useYourTeam'
 import { boxScoreHref } from '../lib/links'
-import { summaryFor, worstWeeks, type LineupPhase } from '../lib/lineups'
+import {
+  ownerGames,
+  summaryFor,
+  worstWeeks,
+  type LineupGameFilter,
+  type LineupPhase,
+  type OwnerGame,
+} from '../lib/lineups'
 import { loadSeasons } from '../lib/loadSeasons'
 
 type YearMode = number | 'all'
@@ -79,8 +89,19 @@ export function LineupsPage() {
   const [params, update] = useUrlState()
   const yearParam = params.get('year')
   const phase: LineupPhase = params.get('phase') === 'playoffs' ? 'playoffs' : 'regular'
+  // The games behind one team's count, open under its row.
+  const gamesParam = params.get('games')
+  const openFilter: LineupGameFilter | null =
+    gamesParam === 'perfect' || gamesParam === 'losses' ? gamesParam : null
+  const openOwner = openFilter ? params.get('owner') : null
+  const toggleGames = (ownerId: string, filter: LineupGameFilter) =>
+    openOwner === ownerId && openFilter === filter
+      ? update({ games: null, owner: null })
+      : update({ games: filter, owner: ownerId })
   const [season, setSeason] = useState<SeasonLineups | null>(null)
   const [agg, setAgg] = useState<LeagueLineupsAggregate | null>(null)
+  // All Time's seasons, kept for the games behind a team's counts.
+  const [allSeasons, setAllSeasons] = useState<SeasonLineups[]>([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [progress, setProgress] = useState<[number, number] | null>(null)
@@ -110,7 +131,10 @@ export function LineupsPage() {
         (y) => fetchLineupsForYear(leagueId, y),
         (n, total) => !cancelled && setProgress([n, total]),
       )
-        .then(() => fetchLineupsAggregate(leagueId))
+        .then((seasons) => {
+          if (!cancelled) setAllSeasons(seasons)
+          return fetchLineupsAggregate(leagueId)
+        })
         .then((d) => {
           if (cancelled) return
           setAgg(d)
@@ -338,33 +362,64 @@ export function LineupsPage() {
             </thead>
             <tbody>
               {sorted.map((r, i) => (
-                <tr key={r.ownerId || r.teamName} className={isYours(yourTeam, r.ownerId) ? 'your-team' : undefined}>
-                  <td className="num">{i + 1}</td>
-                  <td>
-                    <div className="lineups-team">
-                      <TeamLogo src={r.logoUrl} name={r.teamName} size={24} />
-                      <div>
-                        <TeamLink ownerId={r.ownerId} year={isAll ? null : (yearMode as number)} tab="lineups">
-                          {r.teamName}
-                        </TeamLink>
-                        <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{r.ownerName}</div>
+                <Fragment key={r.ownerId || r.teamName}>
+                  <tr className={isYours(yourTeam, r.ownerId) ? 'your-team' : undefined}>
+                    <td className="num">{i + 1}</td>
+                    <td>
+                      <div className="lineups-team">
+                        <TeamLogo src={r.logoUrl} name={r.teamName} size={24} />
+                        <div>
+                          <TeamLink ownerId={r.ownerId} year={isAll ? null : (yearMode as number)} tab="lineups">
+                            {r.teamName}
+                          </TeamLink>
+                          <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{r.ownerName}</div>
+                        </div>
                       </div>
-                    </div>
-                  </td>
-                  {isAll && <td className="num">{r.seasons}</td>}
-                  <td className="num">
-                    <EfficiencyBar efficiency={r.efficiency} />
-                  </td>
-                  <td className="num">{r.actual_points.toFixed(1)}</td>
-                  <td className="num">{r.optimal_points.toFixed(1)}</td>
-                  <td className="num">{r.missed_points.toFixed(1)}</td>
-                  <td className="num">{r.missed_per_game.toFixed(1)}</td>
-                  <td className="num">
-                    {r.perfect_weeks}
-                    <span className="lineups-of">/{r.games}</span>
-                  </td>
-                  <td className="num">{r.losses_to_lineup}</td>
-                </tr>
+                    </td>
+                    {isAll && <td className="num">{r.seasons}</td>}
+                    <td className="num">
+                      <EfficiencyBar efficiency={r.efficiency} />
+                    </td>
+                    <td className="num">{r.actual_points.toFixed(1)}</td>
+                    <td className="num">{r.optimal_points.toFixed(1)}</td>
+                    <td className="num">{r.missed_points.toFixed(1)}</td>
+                    <td className="num">{r.missed_per_game.toFixed(1)}</td>
+                    <td className="num">
+                      <CountButton
+                        count={r.perfect_weeks}
+                        open={openOwner === r.ownerId && openFilter === 'perfect'}
+                        onClick={() => toggleGames(r.ownerId, 'perfect')}
+                        label={`${r.teamName}'s perfect lineups`}
+                      />
+                      <span className="lineups-of">/{r.games}</span>
+                    </td>
+                    <td className="num">
+                      <CountButton
+                        count={r.losses_to_lineup}
+                        open={openOwner === r.ownerId && openFilter === 'losses'}
+                        onClick={() => toggleGames(r.ownerId, 'losses')}
+                        label={`${r.teamName}'s games the best lineup would have won`}
+                      />
+                    </td>
+                  </tr>
+                  {openFilter && openOwner === r.ownerId && (
+                    <tr className="lineups-detail">
+                      <td colSpan={isAll ? 10 : 9}>
+                        <GamesList
+                          title={
+                            openFilter === 'perfect'
+                              ? `${r.teamName}: perfect lineups`
+                              : `${r.teamName}: games the best lineup would have won`
+                          }
+                          games={ownerGames(isAll ? allSeasons : season ? [season] : [], r.ownerId, phase, openFilter)}
+                          showYear={isAll}
+                          fromHere={fromHere}
+                          onClose={() => update({ games: null, owner: null })}
+                        />
+                      </td>
+                    </tr>
+                  )}
+                </Fragment>
               ))}
             </tbody>
           </table>
@@ -411,6 +466,108 @@ export function LineupsPage() {
             })}
           </ol>
         </section>
+      )}
+    </div>
+  )
+}
+
+/** A count that opens the games it counts; plain text when there are none. */
+function CountButton({
+  count,
+  open,
+  onClick,
+  label,
+}: {
+  count: number
+  open: boolean
+  onClick: () => void
+  label: string
+}) {
+  if (count === 0) return <>{count}</>
+  return (
+    <button
+      type="button"
+      className={`lineups-count${open ? ' open' : ''}`}
+      aria-expanded={open}
+      aria-label={`${count}: show ${label}`}
+      title="Show these games"
+      onClick={onClick}
+    >
+      {count}
+    </button>
+  )
+}
+
+/** The games behind a count: each with its score, max PF and lineup calls,
+ * opening its box score. */
+function GamesList({
+  title,
+  games,
+  showYear,
+  fromHere,
+  onClose,
+}: {
+  title: string
+  games: OwnerGame[]
+  showYear: boolean
+  fromHere: ReturnType<typeof useFromHere>
+  onClose: () => void
+}) {
+  return (
+    <div className="lineups-games">
+      <div className="lineups-games-head">
+        <strong>{title}</strong>
+        <button type="button" className="lineups-games-close" onClick={onClose} aria-label="Close">
+          ×
+        </button>
+      </div>
+      {games.length === 0 ? (
+        <p className="subtitle">No games to show yet.</p>
+      ) : (
+        <ul>
+          {games.map((g) => {
+            const body = (
+              <>
+                <span className="lineups-games-when">
+                  {showYear ? `${g.year} · ` : ''}Wk {g.week}
+                </span>
+                <span className="lineups-games-opp">vs {g.opponentName}</span>
+                <span className="lineups-games-score">
+                  {g.result && (
+                    <span
+                      className={`result-tag ${g.result === 'W' ? 'won' : g.result === 'L' ? 'lost' : ''}`}
+                    >
+                      {g.result}
+                    </span>
+                  )}{' '}
+                  {g.actual_points.toFixed(1)}
+                  {g.opponent_points != null && <>–{g.opponent_points.toFixed(1)}</>}
+                  {g.missed_points > 0.005 && (
+                    <span className="lineups-of"> · max {g.optimal_points.toFixed(1)}</span>
+                  )}
+                </span>
+                <span className="lineups-games-calls">
+                  <LineupCalls week={g} />
+                </span>
+              </>
+            )
+            return (
+              <li key={`${g.year}-${g.week}`}>
+                {g.opponent_team_id != null ? (
+                  <Link
+                    to={boxScoreHref(g.year, g.week, g.teamId, g.opponent_team_id)}
+                    state={fromHere}
+                    title="View box score"
+                  >
+                    {body}
+                  </Link>
+                ) : (
+                  <div>{body}</div>
+                )}
+              </li>
+            )
+          })}
+        </ul>
       )}
     </div>
   )
