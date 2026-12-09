@@ -5731,3 +5731,147 @@ button.cov:focus-visible, .pr-week-pill:focus-visible, .bump-legend-item:focus-v
 .lineups-weeks td:nth-child(3) {
   white-space: nowrap;
 }
+
+/* The Perfect and Lineup Ls counts on the Lineups table open the games they
+ * count, in a row beneath (.lineups-detail). */
+.lineups-count {
+  min-width: 28px;
+  padding: 2px 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  background: var(--bg-card);
+  color: var(--accent);
+  font: inherit;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.lineups-count:hover,
+.lineups-count.open {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+}
+
+.lineups-count:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+table.teams tr.lineups-detail > td {
+  padding: 0 12px 12px;
+  background: var(--accent-tint);
+}
+
+.lineups-games {
+  padding-top: 10px;
+}
+
+.lineups-games-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  font-size: 14px;
+}
+
+.lineups-games-close {
+  border: none;
+  background: none;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--text-secondary);
+  cursor: pointer;
+  padding: 2px 8px;
+}
+
+.lineups-games ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.lineups-games li > a,
+.lineups-games li > div {
+  display: grid;
+  grid-template-columns: 96px minmax(120px, 1fr) 200px minmax(240px, 2fr);
+  align-items: start;
+  gap: 4px 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg-card);
+  color: inherit;
+  text-decoration: none;
+  font-size: 13px;
+}
+
+.lineups-games li > a:hover {
+  border-color: var(--accent);
+}
+
+.lineups-games-when {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.lineups-games-score {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* A phone stacks each game: when and who, then the score, then the calls. */
+@media (max-width: 900px) {
+  .lineups-games li > a,
+  .lineups-games li > div {
+    grid-template-columns: auto 1fr;
+  }
+
+  .lineups-games-score,
+  .lineups-games-calls {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Team Hub, Lineups: which games the week table shows. */
+.lineups-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0 4px;
+}
+
+.lineups-filters button {
+  padding: 6px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.lineups-filters button.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+}
+
+.lineups-filter-count {
+  margin-left: 4px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The table scrolls sideways on a phone; the games stay in view, pinned to
+ * the left edge at the screen's width, rather than spanning the whole table. */
+@media (max-width: 900px) {
+  .lineups-games {
+    position: sticky;
+    left: 12px;
+    max-width: calc(100vw - 48px);
+  }
+}

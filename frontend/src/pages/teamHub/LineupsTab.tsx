@@ -1,7 +1,8 @@
 /**
  * Team Hub, Lineups: the season's lineup management for one team: points
  * against max PF in total, and week by week with the calls that cost points.
- * Each week opens its box score.
+ * Each week opens its box score. `?games=perfect|losses` narrows the weeks to
+ * the perfect lineups, or to the games the best lineup would have won.
  */
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -12,7 +13,8 @@ import { LineupCalls } from '../../components/LineupCalls'
 import { RoundBadge } from '../../components/RoundBadge'
 import { TableSkeleton } from '../../components/Loading'
 import { boxScoreHref } from '../../lib/links'
-import { efficiencyRank, formatPct } from '../../lib/lineups'
+import { useUrlState } from '../../hooks/useUrlState'
+import { efficiencyRank, formatPct, matchesFilter, type LineupGameFilter } from '../../lib/lineups'
 import { ordinal } from '../../lib/teamHub'
 import { StatCard } from './SummaryTab'
 import { type FromHere, type Opponent } from './shared'
@@ -34,6 +36,9 @@ export function LineupsTab({
 }) {
   const [season, setSeason] = useState<SeasonLineups | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [params, update] = useUrlState()
+  const gamesParam = params.get('games')
+  const filter: LineupGameFilter | null = gamesParam === 'perfect' || gamesParam === 'losses' ? gamesParam : null
 
   useEffect(() => {
     let cancelled = false
@@ -57,6 +62,12 @@ export function LineupsTab({
   const reg = team.regular_season
   const po = team.playoffs
   const rank = efficiencyRank(season, teamId, 'regular')
+  const shown = filter ? team.weeks.filter((w) => matchesFilter(w, filter)) : team.weeks
+  const filters: [LineupGameFilter | null, string, number][] = [
+    [null, 'All games', team.weeks.length],
+    ['perfect', 'Perfect lineups', team.weeks.filter((w) => matchesFilter(w, 'perfect')).length],
+    ['losses', 'Lineup losses', team.weeks.filter((w) => matchesFilter(w, 'losses')).length],
+  ]
   const teamName = (id: number | null | undefined) => season.teams.find((t) => t.team_id === id)?.team_name ?? '—'
 
   return (
@@ -77,11 +88,11 @@ export function LineupsTab({
             value={reg.missed_points.toFixed(1)}
             sub={`${reg.missed_per_game.toFixed(1)} per game · ${reg.actual_points.toFixed(1)} of ${reg.optimal_points.toFixed(1)}`}
           />
-          <StatCard label="Perfect Lineups" value={String(reg.perfect_weeks)} sub={`of ${reg.games} games`} />
+          <StatCard label="Perfect Lineups" value={String(reg.perfect_weeks)} sub={`of ${reg.games} regular-season games`} />
           <StatCard
             label="Lineup Losses"
             value={String(reg.losses_to_lineup)}
-            sub="games the best lineup would have won"
+            sub="regular-season games the best lineup would have won"
           />
           {po.games > 0 && (
             <StatCard
@@ -93,7 +104,27 @@ export function LineupsTab({
         </section>
       )}
 
-      <div className="teams-wrap">
+      <div className="lineups-filters" role="group" aria-label="Show games">
+        {filters.map(([f, label, n]) => (
+          <button
+            key={label}
+            type="button"
+            className={f === filter ? 'active' : ''}
+            aria-pressed={f === filter}
+            onClick={() => update({ games: f })}
+          >
+            {label} <span className="lineups-filter-count">{n}</span>
+          </button>
+        ))}
+      </div>
+
+      {shown.length === 0 && (
+        <p className="subtitle">
+          {filter === 'perfect' ? 'No perfect lineups this season yet.' : 'No games the best lineup would have won.'}
+        </p>
+      )}
+
+      <div className="teams-wrap" hidden={shown.length === 0}>
         <table className="teams lineups-weeks">
           <thead>
             <tr>
@@ -107,7 +138,7 @@ export function LineupsTab({
             </tr>
           </thead>
           <tbody>
-            {team.weeks.map((w) => {
+            {shown.map((w) => {
               const won = w.result === 'W'
               const lost = w.result === 'L'
               return (

@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import type { LineupSummary, LineupTeam, LineupWeek, SeasonLineups } from '../api'
-import { efficiencyRank, efficiencyTone, formatPct, playerLabel, summaryFor, worstWeeks } from './lineups'
+import {
+  efficiencyRank,
+  efficiencyTone,
+  formatPct,
+  isPerfect,
+  ownerGames,
+  playerLabel,
+  summaryFor,
+  worstWeeks,
+} from './lineups'
 
 function summary(efficiency: number, games = 2): LineupSummary {
   return {
@@ -83,5 +92,42 @@ describe('lineups', () => {
     expect(efficiencyTone(0.97)).toBe('good')
     expect(efficiencyTone(0.9)).toBe('ok')
     expect(efficiencyTone(0.7)).toBe('bad')
+  })
+})
+
+describe('ownerGames', () => {
+  const w = (n: number, missed: number, wouldWin = false, kind: LineupWeek['kind'] = 'regular'): LineupWeek => ({
+    ...week(n, missed, kind),
+    opponent_team_id: 2,
+    optimal_would_win: wouldWin,
+  })
+  const s2023 = { ...season([team(1, 0.9, [w(3, 0), w(1, 12, true)]), team(2, 0.9)]), year: 2023 }
+  const s2024 = {
+    ...season([team(1, 0.9, [w(2, 0.004), w(4, 5, true), w(15, 0, false, 'playoff')]), team(2, 0.9)]),
+    year: 2024,
+  }
+
+  it('lists the perfect weeks, by season and week, with the opponent', () => {
+    const games = ownerGames([s2024, s2023], 'o1', 'regular', 'perfect')
+    expect(games.map((g) => [g.year, g.week])).toEqual([[2023, 3], [2024, 2]])
+    expect(games[0].opponentName).toBe('Team 2')
+    expect(games[0].teamId).toBe(1)
+  })
+
+  it('lists the games the best lineup would have won', () => {
+    expect(ownerGames([s2023, s2024], 'o1', 'regular', 'losses').map((g) => [g.year, g.week])).toEqual([
+      [2023, 1],
+      [2024, 4],
+    ])
+  })
+
+  it('keeps to the phase and the owner', () => {
+    expect(ownerGames([s2024], 'o1', 'playoffs', 'perfect').map((g) => g.week)).toEqual([15])
+    expect(ownerGames([s2024], 'o2', 'regular', 'perfect')).toEqual([])
+  })
+
+  it('agrees with the backend on a perfect week', () => {
+    expect(isPerfect({ missed_points: 0.004 })).toBe(true)
+    expect(isPerfect({ missed_points: 0.01 })).toBe(false)
   })
 })
