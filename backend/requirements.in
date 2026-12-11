@@ -2,7 +2,7 @@
 # change a dependency, edit here and regenerate (see backend/README.md):
 #   uv pip compile requirements.in --python-version 3.11 -o requirements.txt
 fastapi>=0.110
-uvicorn[standard]>=0.27
+uvicorn[standard]>=0.56.0
 # The app uses espn_api internals (espn_request.league_get, the 404-on-
 # /communication/ behaviour, LEAGUE_ENDPOINT), so upgrades go through CI.
 espn-api>=0.41
