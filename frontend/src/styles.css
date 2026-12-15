@@ -1822,10 +1822,14 @@ table.season-history tr.your-team td {
  *
  * Built once here for any wide table that should keep its names in view:
  * Standings now, All-Time and Positional Stats next (#29). Give the wrapper
- * `sticky`, the leading cells `sticky-col sticky-1` / `sticky-col sticky-2`,
- * and set --sticky-1-w on the wrapper to the first column's rendered width
- * (SeasonHistoryTable measures it), so the second column starts where the
- * first ends.
+ * `sticky`, the leading cells `sticky-col sticky-1` / `sticky-2` / `sticky-3`,
+ * and set --sticky-1-w and --sticky-2-w on the wrapper to those columns'
+ * rendered widths (hooks/useStickyOffsets measures them), so each column
+ * starts where the one before it ends.
+ *
+ * A team's logo is a pinned cell of its own (`logo-col`). On a phone it is
+ * the only thing pinned: names take too much of a narrow screen, so they
+ * scroll with the figures and the logo says whose row it is (below).
  *
  * A horizontally scrolling wrapper is also the box a sticky header sticks to
  * (overflow-x forces overflow-y into a scroll container too), so the wrapper
@@ -1839,6 +1843,7 @@ table.season-history tr.your-team td {
  * don't travel with a sticky cell. */
 .teams-wrap.sticky {
   --sticky-1-w: 0px;
+  --sticky-2-w: 0px;
   overflow: auto;
   max-height: calc(100svh - 120px);
   margin-top: 16px;
@@ -1890,6 +1895,16 @@ table.season-history tr.your-team td {
   left: var(--sticky-1-w);
 }
 
+.teams-wrap.sticky .sticky-3 {
+  left: calc(var(--sticky-1-w) + var(--sticky-2-w));
+}
+
+/* The logo's cell: as narrow as the logo, which sits up against the name. */
+.teams-wrap.sticky table.teams .logo-col {
+  width: 1px;
+  padding-right: 0;
+}
+
 /* The last pinned column: the edge the numbers scroll under. */
 .teams-wrap.sticky .sticky-edge {
   box-shadow: inset -1px 0 0 var(--border);
@@ -1937,19 +1952,8 @@ table.teams td.team-cell {
   color: var(--text-muted);
 }
 
-/* The logo beside the name-over-owner block. */
-.team-cell-inner {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
 .team-cell-text {
   min-width: 0;
-}
-
-.owner-line-logo {
-  margin-right: 8px;
 }
 
 /* All Time's owner cell: the owner, then their latest team in muted type on
@@ -2008,6 +2012,34 @@ table.all-time td {
 
   .team-cell-name {
     max-width: 14ch;
+  }
+
+  /* Only the logo stays pinned. The other pinned columns scroll like the
+   * rest (their headers still stick to the top), and pass under the logo. */
+  .teams-wrap.sticky .sticky-col:not(.logo-col) {
+    left: auto;
+    box-shadow: none;
+  }
+
+  .teams-wrap.sticky td.sticky-col:not(.logo-col) {
+    z-index: auto;
+  }
+
+  .teams-wrap.sticky th.sticky-col:not(.logo-col) {
+    z-index: 2;
+  }
+
+  .teams-wrap.sticky .logo-col {
+    left: 0;
+    box-shadow: inset -1px 0 0 var(--border);
+  }
+
+  .teams-wrap.sticky table.teams .logo-col {
+    padding-right: 8px;
+  }
+
+  .teams-wrap.sticky tr.your-team td.logo-col.sticky-1 {
+    box-shadow: inset 3px 0 0 var(--accent), inset -1px 0 0 var(--border);
   }
 }
 
