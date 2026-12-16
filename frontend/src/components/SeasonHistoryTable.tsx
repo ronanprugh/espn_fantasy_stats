@@ -1,7 +1,8 @@
-import { Fragment, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { Fragment, useMemo, useState, type ReactNode } from 'react'
 import { TeamLink } from './TeamLink'
 import { TeamLogo } from './TeamLogo'
 import { isYours, useYourTeam } from '../hooks/useYourTeam'
+import { useStickyOffsets } from '../hooks/useStickyOffsets'
 import type { CloseGameRecord, CloseGames, SeasonTeams, Team } from '../api'
 import {
   computeSeasonStats,
@@ -172,15 +173,18 @@ const PR_COLUMNS: ColumnKey[] = ['pr_avg', 'pr_pre', 'pr_at1']
 /** Columns pinned to the left while the rest scroll: their cells get these
  * classes, which .teams-wrap.sticky in styles.css positions. Standings pins
  * its ranking (Finish) and the team; Every Season pins what identifies a row,
- * the year and the team, since Finish there is just another stat. */
+ * the year and the team, since Finish there is just another stat. The team's
+ * logo has a cell of its own (LOGO_CELL), pinned between them: on a phone it
+ * is the only thing pinned, and the rest scroll. */
 const STICKY_STANDINGS: Partial<Record<ColumnKey, string>> = {
   finish: 'sticky-col sticky-1',
-  team: 'sticky-col sticky-2 sticky-edge',
+  team: 'sticky-col sticky-3 sticky-edge',
 }
 const STICKY_SEASONS: Partial<Record<ColumnKey, string>> = {
   year: 'sticky-col sticky-1',
-  team: 'sticky-col sticky-2 sticky-edge',
+  team: 'sticky-col sticky-3 sticky-edge',
 }
+const LOGO_CELL = 'logo-col sticky-col sticky-2'
 
 export function SeasonHistoryTable({
   seasons,
@@ -275,18 +279,21 @@ export function SeasonHistoryTable({
     year: { label: 'Year', cell: (r, c) => <td className={`num ${c}`}>{r.year}</td> },
     team: {
       label: 'Team',
+      // Two cells: the logo, pinned on its own (see LOGO_CELL), then the name.
       cell: (r, c) => (
-        <td className={`team-cell ${c}`}>
-          <div className="team-cell-inner">
+        <>
+          <td className={LOGO_CELL}>
             <TeamLogo src={r.team.logo_url ?? ''} name={r.team.team_name} size={28} />
+          </td>
+          <td className={`team-cell ${c}`}>
             <div className="team-cell-text">
               <TeamLink ownerId={r.team.owners[0]?.id} year={r.year} className="team-cell-name">
                 <span title={r.team.team_name}>{r.team.team_name}</span>
               </TeamLink>
               <span className="team-cell-owner">{ownerName(r.team)}</span>
             </div>
-          </div>
-        </td>
+          </td>
+        </>
       ),
     },
     points_for: {
@@ -444,20 +451,8 @@ export function SeasonHistoryTable({
     },
   }
 
-  // The second pinned column sits exactly where the first ends. Measured rather
-  // than fixed: a fixed width either wastes space or lets the header (with its
-  // sort arrow) slide under the next pinned column, depending on the font.
-  const wrapRef = useRef<HTMLDivElement>(null)
-  useLayoutEffect(() => {
-    const wrap = wrapRef.current
-    const first = wrap?.querySelector<HTMLElement>('th.sticky-1')
-    if (!wrap || !first) return
-    const set = () => wrap.style.setProperty('--sticky-1-w', `${first.offsetWidth}px`)
-    set()
-    const ro = new ResizeObserver(set)
-    ro.observe(first)
-    return () => ro.disconnect()
-  }, [singleSeason])
+  // Each pinned column sits exactly where the one before it ends.
+  const wrapRef = useStickyOffsets([singleSeason])
 
   const pr = powerRankings ? PR_COLUMNS : []
   const columns: ColumnKey[] = singleSeason
@@ -472,8 +467,13 @@ export function SeasonHistoryTable({
         <thead>
           <tr>
             {columns.map((key) => (
+              <Fragment key={key}>
+              {key === 'team' && (
+                <th className={LOGO_CELL}>
+                  <span className="visually-hidden">Logo</span>
+                </th>
+              )}
               <SortableTh
-                key={key}
                 sortKey={key}
                 activeKey={sortKey}
                 dir={sortDir}
@@ -484,6 +484,7 @@ export function SeasonHistoryTable({
               >
                 {COLUMNS[key].label}
               </SortableTh>
+              </Fragment>
             ))}
           </tr>
         </thead>

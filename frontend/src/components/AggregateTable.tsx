@@ -6,6 +6,7 @@ import { SortableTh, type SortDir } from './SortableTh'
 import { TeamLink } from './TeamLink'
 import { TeamLogo } from './TeamLogo'
 import { isYours, useYourTeam } from '../hooks/useYourTeam'
+import { useStickyOffsets } from '../hooks/useStickyOffsets'
 
 type SortKey =
   | 'owner'
@@ -114,13 +115,20 @@ export function AggregateTable({
     </SortableTh>
   )
 
-  const PINNED = 'sticky-col sticky-1 sticky-edge'
+  // The logo pinned in a cell of its own, then the owner: on a phone only the
+  // logo stays pinned (styles.css).
+  const LOGO = 'logo-col sticky-col sticky-1'
+  const PINNED = 'sticky-col sticky-2 sticky-edge'
+  const wrapRef = useStickyOffsets()
 
   return (
-    <div className="teams-wrap sticky">
+    <div ref={wrapRef} className="teams-wrap sticky">
       <table className="teams all-time">
         <thead>
           <tr>
+            <th className={LOGO}>
+              <span className="visually-hidden">Logo</span>
+            </th>
             {th('owner', 'Owner', 'The owner, with their most recent team name. Hover the team for every name they have used.', PINNED)}
             {th('avg_finish', 'Avg Finish', 'Average final place across finished seasons; lower is better. A season in progress has standings, not finishes, so it isn\'t counted.')}
             {th('seasons_played', 'Sns', 'Seasons played.')}
@@ -138,8 +146,10 @@ export function AggregateTable({
         <tbody>
           {sorted.map((o) => (
             <tr key={o.owner_id} className={isYours(yourTeam, o.owner_id) ? 'your-team' : undefined}>
+              <td className={LOGO}>
+                <TeamLogo src={o.logo_url ?? ''} name={o.team_names[0] ?? o.owner_name} size={22} />
+              </td>
               <td className={`owner-line ${PINNED}`}>
-                <TeamLogo src={o.logo_url ?? ''} name={o.team_names[0] ?? o.owner_name} size={22} className="owner-line-logo" />
                 <TeamLink ownerId={o.owner_id} className="owner-line-name">
                   {o.owner_name}
                 </TeamLink>

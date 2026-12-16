@@ -6,6 +6,7 @@ import { rivalryCallouts, winRate } from '../lib/rivalries'
 import { formatDashRecord, formatRate } from '../lib/seasonStats'
 import { SortableTh, type SortDir } from './SortableTh'
 import { TeamLogo } from './TeamLogo'
+import { useStickyOffsets } from '../hooks/useStickyOffsets'
 
 type SortKey = 'opponent' | 'meetings' | 'record' | 'win_pct' | 'avg_pf' | 'avg_pa' | 'playoffs' | 'last'
 
@@ -99,7 +100,11 @@ export function Rivalries({
       </Link>
     )
 
-  const PINNED = 'sticky-col sticky-1 sticky-edge'
+  // The logo pinned in a cell of its own, then the opponent: on a phone only
+  // the logo stays pinned (styles.css).
+  const LOGO = 'logo-col sticky-col sticky-1'
+  const PINNED = 'sticky-col sticky-2 sticky-edge'
+  const wrapRef = useStickyOffsets()
   const anyMeetings = summary.opponents.some((o) => o.meetings > 0)
 
   return (
@@ -113,10 +118,13 @@ export function Rivalries({
         </div>
       )}
       <p className="subtitle">Pick a row, or Team B above, for the full head-to-head.</p>
-      <div className="teams-wrap sticky">
+      <div ref={wrapRef} className="teams-wrap sticky">
         <table className="teams rivalries-table">
           <thead>
             <tr>
+              <th className={LOGO}>
+                <span className="visually-hidden">Logo</span>
+              </th>
               {th('opponent', 'Opponent', undefined, PINNED)}
               {th('meetings', 'Games', 'Games played against this owner, regular season and playoffs.')}
               {th('record', 'Record', 'Your wins–losses against this owner, with ties last when there are any.')}
@@ -130,8 +138,10 @@ export function Rivalries({
           <tbody>
             {sorted.map((r) => (
               <tr key={r.opponent_id} className="clickable-row link-row">
+                <td className={LOGO}>
+                  <TeamLogo src={logo(r.opponent_id)} name={r.opponent_team_name} size={22} />
+                </td>
                 <td className={`owner-line ${PINNED}`}>
-                  <TeamLogo src={logo(r.opponent_id)} name={r.opponent_team_name} size={22} className="owner-line-logo" />
                   <Link to={href(r)} className="team-link owner-line-name">
                     {r.opponent_name}
                   </Link>
